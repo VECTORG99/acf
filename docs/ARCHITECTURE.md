@@ -110,7 +110,7 @@ Following the deepwork model, each phase is a separate SKILL.md because:
 ```
 graph-scope ──► scoped file list (affected subgraph, large projects)
                         │
-context-load ──► snapshot (paths + facts, compressed — scoped if graph-scope ran)
+context-load ──► snapshot (paths + facts, conventions, compressed — scoped if graph-scope ran)
                         │
 stack-audit ──► findings (orphan PRs, stale issues, lib opportunities)
                         │
@@ -149,7 +149,7 @@ ACF has three compression tiers, each building on the previous:
 | Tier | Phase | Target tokens | Technique | Token savings |
 |------|-------|--------------|-----------|---------------|
 | Full | 0-6 | ~2000 | Paths, labels, counts, scoped subgraph | ~70% vs traditional |
-| Compacted | 7 | ~800 | Tail-preservation, priority-based, XML-tagged, first-person handoff | ~88% vs traditional |
+| Compacted | 7 | ~800 | Head+tail preservation, priority-based, XML-tagged, first-person handoff | ~88% vs traditional |
 | Caveman | 8 | <500 | No prose, symbols over words, bare minimum | ~93% vs traditional |
 | Bare caveman | 8 (last resort) | ~100 | Only NOW + NEXT + TESTS + CI | ~97% vs traditional |
 
@@ -174,12 +174,17 @@ Full snapshot (~2000 tokens)
         ▼  [trigger: token_count >= max * 0.75]
         │
    ┌────┴────┐
-   │ to_compact │ (older phases → summarized)
-   │ to_preserve│ (recent phase → verbatim)
+   │  HEAD    │ (original request → verbatim, max 500 tokens)
+   │  MIDDLE  │ (older phases → priority-based compaction)
+   │  TAIL    │ (recent phase → verbatim, max 1000 tokens)
    └────┬────┘
         │
         ▼  [Kimi-inspired compaction]
         │
+   ### Original Request (preserved)
+   [... ~N tokens compacted ...]
+   ### Current State (preserved)
+   ### Compacted Summary
    <current_focus> ... </current_focus>
    <stack> ... </stack>
    <tests> ... </tests>
@@ -229,9 +234,9 @@ ACF is **inspired by** but **independent from**:
 - **deepwork** — orchestrator pattern with oracle review gates. ACF
   borrows: orchestrator-as-scheduler, progress file, sub-skill delegation.
 - **Kimi CLI** ([MoonshotAI/kimi-cli](https://github.com/MoonshotAI/kimi-cli)) —
-  open-source context compaction system. ACF borrows: tail-preservation,
-  priority-based compression, XML-tagged output structure, first-person
-  handoff, auto-trigger threshold logic (`should_auto_compact`).
+  open-source context compaction system. ACF borrows: head+tail preservation
+  (PR #1313), priority-based compression, XML-tagged output structure,
+  first-person handoff, auto-trigger threshold logic (`should_auto_compact`).
 
 ACF does NOT touch homedir, Herne, or Kimi CLI. It is a standalone repo that can
 be installed into any project.

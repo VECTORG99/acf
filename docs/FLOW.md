@@ -25,9 +25,11 @@
 │  │  Read AGENTS.md → ARCHITECTURE.md → DEVELOPMENT.md           │   │
 │  │  → ACCEPTANCE_CRITERIA.md → ISSUE_TEMPLATE/*                 │   │
 │  │  → PR_TEMPLATE/* → workflows/* → README.md                   │   │
+│  │  Extract conventions (API, lifecycle, testing, rollout)      │   │
+│  │  from AGENTS.md, CONTRIBUTING.md, DEVELOPMENT.md, ADEV.md    │   │
 │  │  (if scoped: read only files in graph-scope subgraph + MDs)  │   │
 │  │                                                               │   │
-│  │  Output: compressed snapshot (paths + facts)                 │   │
+│  │  Output: compressed snapshot (paths + facts + conventions)   │   │
 │  └──────────────────────┬───────────────────────────────────────┘   │
 │                         │                                            │
 │  ┌──────────────────────▼───────────────────────────────────────┐   │

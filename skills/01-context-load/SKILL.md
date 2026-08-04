@@ -6,6 +6,8 @@ description: >-
   ACF orchestrator delegates context gathering, or when the user asks to
   "load context", "read the project docs", or "understand the stack before making
   an issue".
+metadata:
+  version: "0.3.0"
 ---
 
 # Context-Load
@@ -26,6 +28,30 @@ Read in order, skip missing files:
 6. `.github/PULL_REQUEST_TEMPLATE/*` — PR template required sections
 7. `.github/workflows/*` — CI check names (extract job names, not full YAML)
 8. `README.md` — project snapshot (test counts, file counts, stack)
+
+## Conventions Extraction
+
+After the reading order, scan the following files for imperative rules and
+framework-specific conventions that affect issue/PR crafting:
+
+- **`AGENTS.md`** — scan for imperative rules (keywords: "must", "always",
+  "never", "MUST", "CRITICAL"). Extract the rules that constrain code or
+  workflow decisions.
+- **`CONTRIBUTING.md`, `DEVELOPMENT.md`, `ADEV.md`** — scan for conventions
+  (naming, structure, patterns). Skip files that are absent.
+- **Code review checklists** (if present, e.g. `.github/CHECKLIST.md`,
+  `docs/CODE_REVIEW.md`) — extract enforcement rules that reviewers apply.
+- **Framework-specific API rules** — e.g. "use `OnClientEvent`, not `.Event`"
+  for RemoteEvents.
+- **Lifecycle rules** — e.g. "disconnect all `:Connect()` in `KnitDestroy`".
+- **Testing conventions** — e.g. "mock `Players:GetPlayerByUserId` → `nil`
+  for no-op replication".
+- **Rollout/deployment conventions** — e.g. "3-stage rollout (Hidden →
+  Integrated → Cleanup) for new features".
+
+Keep the extracted conventions compact: **max 10 bullets**, only the rules
+that affect issue/PR crafting. Drop generic advice ("write clean code") and
+keep only enforceable, framework-specific rules.
 
 ## Snapshot Schema
 
@@ -58,7 +84,11 @@ Write to the progress file (`.slim/acf/<slug>.md`):
 - Required checks: [which ones gate merge]
 
 ### Conventions
-- Code style: [key rules from AGENTS.md, max 5 bullets]
+- API: `OnClientEvent`/`OnServerEvent` for RemoteEvents (NOT `.Event`)
+- Lifecycle: all `:Connect()` stored + disconnected in `KnitDestroy`
+- Constants: no magic numbers — all in `Constants.luau` as UPPER_SNAKE_CASE
+- Testing: mock `Players:GetPlayerByUserId` → `nil` for no-op replication
+- Rollout: 3-stage (Hidden → Integrated → Cleanup) for new features
 - Commit format: [conventional commits or custom]
 - Branch naming: [prefix rules]
 ```

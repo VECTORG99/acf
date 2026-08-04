@@ -2,11 +2,13 @@
 name: compaction
 description: >-
   Phase 7 of ACF. Compacts the context snapshot and progress file using
-  techniques inspired by Kimi CLI's compaction system (tail-preservation,
-  priority-based compression, XML-tagged output, first-person handoff).
-  Use when ACF detects the context snapshot is growing too large, when the
-  user asks to "compact context", "compress the snapshot", or "save tokens",
-  or when the progress file exceeds a token budget threshold.
+  techniques inspired by Kimi CLI's compaction system (head+tail
+  preservation, priority-based compression, XML-tagged output, first-person
+  handoff). Use when ACF detects the context snapshot is growing too large,
+  when the user asks to "compact context", "compress the snapshot", or "save
+  tokens", or when the progress file exceeds a token budget threshold.
+metadata:
+  version: "0.3.0"
 ---
 
 # Compaction
@@ -14,7 +16,8 @@ description: >-
 Reduces the context snapshot and progress file to a fraction of their
 original size while preserving the information that matters for issue-craft
 and pr-context. Inspired by Kimi CLI's open-source compaction system
-([MoonshotAI/kimi-cli](https://github.com/MoonshotAI/kimi-cli)).
+([MoonshotAI/kimi-cli](https://github.com/MoonshotAI/kimi-cli)), with
+head+tail preservation adapted from Kimi Code PR #1313.
 
 ## When to Trigger
 
@@ -26,17 +29,32 @@ and pr-context. Inspired by Kimi CLI's open-source compaction system
 
 ## Kimi's Compaction Techniques (adapted for ACF)
 
-ACF borrows four key techniques from Kimi's compaction system:
+ACF borrows five key techniques from Kimi's compaction system:
 
-### 1. Tail-Preservation
+### 1. Head+Tail Preservation
 
-Kimi's `SimpleCompaction` splits messages into two pools:
-- **to_compact**: older messages, summarized into a single block
-- **to_preserve**: the most recent turns, kept verbatim
+Kimi Code's PR #1313 splits the conversation into three regions:
+- **Head**: the oldest messages (the original task statement), kept verbatim
+- **Tail**: the most recent messages, kept verbatim
+- **Middle**: everything else, summarized into a compact block
 
-ACF adapts this: the most recent phase output (e.g., the last stack-audit
-findings or the current issue draft) is preserved verbatim. Older phase
-outputs (e.g., the full context-load snapshot) are compacted into a summary.
+An elision marker (`[... N tokens compacted ...]`) is inserted between the
+head and tail so the agent can see how much was compressed.
+
+ACF adapts this with SDLC-specific bounds:
+- **Head** (max 500 tokens): the original user request — the first message
+  of the session — is preserved verbatim. This ensures the original task
+  statement never vanishes in long sessions.
+- **Tail** (max 1000 tokens): the most recent phase output (e.g., the last
+  stack-audit findings or the current issue draft) is preserved verbatim.
+- **Middle**: everything between head and tail is compacted using the
+  priority-based compression below.
+- **Elision marker**: `[... ~N tokens compacted ...]` is inserted between
+  the head and tail sections.
+
+If the head or tail exceeds its token budget, it is truncated to the budget
+with a `[... truncated ...]` marker. If the entire session fits within
+head + tail budgets, no compaction is needed.
 
 ### 2. Priority-Based Compression
 
@@ -115,11 +133,21 @@ continuing notes (first-person), not a third-party report. The summary:
 - Flags claimed-but-unverified work rather than trusting it
 
 ACF applies this to the progress file. After compaction, the progress file
-reads as the agent's own working notes:
+reads as the agent's own working notes, structured as head + elision +
+tail + compacted summary:
 
 ```markdown
 ## Compacted Handoff
 
+### Original Request (preserved)
+[user's original request, verbatim — max 500 tokens]
+
+[... ~N tokens compacted ...]
+
+### Current State (preserved)
+[most recent phase output, verbatim — max 1000 tokens]
+
+### Compacted Summary
 I was working on [issue/PR title]. The context snapshot is compacted.
 
 What I know:
@@ -143,8 +171,13 @@ What I have NOT verified yet:
 3. **REMOVE**: full file contents (replace with paths), verbose architecture
    descriptions (replace with one-line summaries), intermediate drafts
 4. **CONDENSE**: long command lists into counts + the most critical command
-5. **PRESERVE RECENT**: the current phase's output is never compacted
-6. **FIRST-PERSON**: the handoff note is written as the agent's own notes
+5. **PRESERVE HEAD**: the original user request (first message) is preserved
+   verbatim, up to 500 tokens
+6. **PRESERVE TAIL**: the current phase's output is preserved verbatim, up to
+   1000 tokens — never compacted
+7. **ELIDE MIDDLE**: insert `[... ~N tokens compacted ...]` between head and
+   tail to mark compacted content
+8. **FIRST-PERSON**: the handoff note is written as the agent's own notes
 
 ## Auto-Trigger Threshold
 

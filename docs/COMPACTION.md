@@ -54,15 +54,28 @@ system, developed by MoonshotAI. The following sources were studied:
 
 ## Techniques Adapted for ACF
 
-### Tail-preservation
+### Head+tail preservation
 
 **Kimi's approach**: `SimpleCompaction` splits messages into `to_compact`
 (older, summarized) and `to_preserve` (recent, verbatim). Default
-`max_preserved_messages = 2`.
+`max_preserved_messages = 2`. Kimi Code's PR #1313 extends this to a
+three-region split: head (oldest, verbatim), tail (most recent, verbatim),
+and middle (compacted), with an elision marker between head and tail.
 
-**ACF's adaptation**: the most recent phase output (e.g., the last stack-audit
-findings or the current issue draft) is preserved verbatim. Older phase outputs
-(e.g., the full context-load snapshot) are compacted into a summary.
+**ACF's adaptation**: ACF uses a three-region split with SDLC-specific bounds:
+- **Head** (max 500 tokens): the original user request — the first message of
+  the session — is preserved verbatim. This ensures the original task
+  statement never vanishes in long sessions.
+- **Tail** (max 1000 tokens): the most recent phase output (e.g., the last
+  stack-audit findings or the current issue draft) is preserved verbatim.
+- **Middle**: everything between head and tail is compacted using
+  priority-based compression.
+- **Elision marker**: `[... ~N tokens compacted ...]` is inserted between the
+  head and tail sections.
+
+If the head or tail exceeds its token budget, it is truncated with a
+`[... truncated ...]` marker. If the entire session fits within head + tail
+budgets, no compaction is needed.
 
 ### Priority-based compression
 
@@ -99,11 +112,20 @@ trusting it. The summary prefix uses a skeptical "your own working notes"
 framing.
 
 **ACF's adaptation**: after compaction, the progress file reads as the agent's
-own working notes:
+own working notes, structured as head + elision + tail + compacted summary:
 
 ```markdown
 ## Compacted Handoff
 
+### Original Request (preserved)
+[user's original request, verbatim — max 500 tokens]
+
+[... ~N tokens compacted ...]
+
+### Current State (preserved)
+[most recent phase output, verbatim — max 1000 tokens]
+
+### Compacted Summary
 I was working on [issue/PR title]. The context snapshot is compacted.
 
 What I know:
@@ -241,11 +263,17 @@ Compaction is lossy by design. Keeping the original would double the token
 cost. If the full snapshot is needed, re-run context-load (it's cheap — just
 reading MDs and building a path index).
 
+## Implemented
+
+- **Head+tail preservation** (adapted from Kimi Code PR #1313): the original
+  user request (head, max 500 tokens) and the most recent phase output (tail,
+  max 1000 tokens) are preserved verbatim, with an elision marker
+  (`[... ~N tokens compacted ...]`) between them. The middle is compacted
+  using priority-based compression. See `skills/07-compaction/SKILL.md`
+  §"Head+Tail Preservation".
+
 ## Future Work
 
-- **Head+tail preservation for ACF**: adapt Kimi Code's PR #1313 to keep the
-  original task statement (head) and recent phase outputs (tail) verbatim,
-  with an elision marker between them
 - **Compaction metrics**: track token savings per phase, per project
 - **Caveman auto-detection**: detect the model's context window size and
   auto-select between full, compacted, and caveman modes
