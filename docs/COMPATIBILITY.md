@@ -74,8 +74,8 @@ This checks every `SKILL.md` in the repository against the rules above.
 ## Installation Paths
 
 Each agent loads skills from a specific directory inside the target project.
-ACF ships an orchestrator (`acf/`) plus 8 sub-skills (`01-context-load/`
-through `08-caveman/`). The installer copies all of them into the chosen
+ACF ships an orchestrator (`acf/`) plus 9 sub-skills (`01-context-load/`
+through `09-graph-scope/`). The installer copies all of them into the chosen
 agent's skill directory.
 
 | Agent | Skill directory (relative to project root) |
@@ -107,7 +107,9 @@ After installation, the target project contains, for example:
 │   └── SKILL.md
 ├── 07-compaction/        # Phase 7
 │   └── SKILL.md
-└── 08-caveman/           # Phase 8
+├── 08-caveman/           # Phase 8
+│   └── SKILL.md
+└── 09-graph-scope/       # Phase 0
     └── SKILL.md
 ```
 
@@ -160,7 +162,7 @@ If you prefer not to use the installer, you can copy the files directly:
 # Orchestrator
 cp -r .devin/skills/acf /target-project/.claude/skills/
 
-# All 8 sub-skills
+# All 9 sub-skills
 cp -r skills/* /target-project/.claude/skills/
 ```
 

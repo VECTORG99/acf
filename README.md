@@ -159,7 +159,7 @@ bash scripts/test-all.sh
 | `test-integration.sh` | 6 | Install → validate, byte-identical, preserves existing, no leaks |
 | `benchmark-compaction.sh` | — | Token counts: full → compacted (98%) → caveman (99%) → bare (99%) |
 
-All 35 tests pass. CI runs them on every push and PR.
+All 37 tests pass. CI runs them on every push and PR.
 
 ## Installation
 

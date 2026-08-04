@@ -37,7 +37,7 @@ jobs:
         run: |
           echo "Checking that skills/ and .devin/skills/ mirrors are in sync..."
           errors=0
-          for sub in 01-context-load 02-stack-audit 03-issue-craft 04-pr-context 05-frontend-preview 06-label-metadata 07-compaction 08-caveman; do
+          for sub in 01-context-load 02-stack-audit 03-issue-craft 04-pr-context 05-frontend-preview 06-label-metadata 07-compaction 08-caveman 09-graph-scope; do
             if ! diff -q "skills/${sub}/SKILL.md" ".devin/skills/${sub}/SKILL.md" >/dev/null 2>&1; then
               echo "::error::Mirror out of sync: ${sub}/SKILL.md"
               errors=$((errors + 1))

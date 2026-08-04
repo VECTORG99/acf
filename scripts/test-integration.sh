@@ -184,13 +184,13 @@ all_count_ok=1
 for agent_dir in .devin/skills .claude/skills .cursor/skills .codex/skills .agents/skills .opencode/skills; do
   n=$(find "${tmp}/${agent_dir}" -name "SKILL.md" -type f | wc -l)
   if [[ "$n" -ne 10 ]]; then
-    fail "${agent_dir} has ${n} skills (expected 9)"
+    fail "${agent_dir} has ${n} skills (expected 10)"
     all_count_ok=0
     break
   fi
 done
 if [[ $all_count_ok -eq 1 ]]; then
-  ok "all 6 agents have exactly 9 SKILL.md files"
+  ok "all 6 agents have exactly 10 SKILL.md files"
 fi
 rm -rf "$tmp"
 

@@ -8,11 +8,24 @@
 │  USER: "Quiero armar un issue para [descripción]"                    │
 │                                                                      │
 │  ┌──────────────────────────────────────────────────────────────┐   │
+│  │ PHASE 0: GRAPH-SCOPE (auto, if project > ~20 source files)   │   │
+│  │                                                               │   │
+│  │  Detect languages → extract imports → resolve paths          │   │
+│  │  Build adjacency list (.slim/acf/graph.json)                 │   │
+│  │  Forward traversal: blast radius (what might break)          │   │
+│  │  Backward traversal: context scope (what to load)            │   │
+│  │                                                               │   │
+│  │  Output: scoped file list (60-90% context reduction)         │   │
+│  └──────────────────────┬───────────────────────────────────────┘   │
+│                         │ (skipped in full mode — small projects)    │
+│                         │                                            │
+│  ┌──────────────────────▼───────────────────────────────────────┐   │
 │  │ PHASE 1: CONTEXT-LOAD                                        │   │
 │  │                                                               │   │
 │  │  Read AGENTS.md → ARCHITECTURE.md → DEVELOPMENT.md           │   │
 │  │  → ACCEPTANCE_CRITERIA.md → ISSUE_TEMPLATE/*                 │   │
 │  │  → PR_TEMPLATE/* → workflows/* → README.md                   │   │
+│  │  (if scoped: read only files in graph-scope subgraph + MDs)  │   │
 │  │                                                               │   │
 │  │  Output: compressed snapshot (paths + facts)                 │   │
 │  └──────────────────────┬───────────────────────────────────────┘   │
@@ -104,6 +117,11 @@
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
+Note: Phase 0 (graph-scope) runs before context-load on large projects
+(> ~20 source files) to narrow the scope. In `full` mode (small projects or
+explicit user request), graph-scope is skipped and context-load reads
+everything.
+
 Note: Phases 7 (compaction) and 8 (caveman) can trigger at any point after
 context-load when the accumulated context exceeds the token budget. They are
 shown between phases 2 and 3 for illustration, but can also run between
@@ -115,7 +133,8 @@ phases 4 and 5, or whenever needed.
 
 | Phase | Tokens (input) | Tokens (output) | Notes |
 |-------|----------------|-----------------|-------|
-| Context-load | ~2K (MDs are read, not pasted) | ~500 (snapshot) | Compressed |
+| Graph-scope | ~1K (source file scan) | ~200 (scoped file list) | Large projects only |
+| Context-load | ~2K (MDs are read, not pasted) | ~500 (snapshot) | Compressed, scoped if phase 0 ran |
 | Stack-audit | ~500 (gh JSON output) | ~300 (findings) | Minimal |
 | Issue-craft | ~800 (snapshot + findings) | ~400 (issue body) | Labels save tokens |
 | PR-context | ~600 (issue + snapshot) | ~400 (PR body) | AC copied, not rewritten |

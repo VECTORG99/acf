@@ -70,13 +70,13 @@ ACF orchestrator — crafting context-rich issues and PRs
 </current_focus>
 
 <stack>
-- Skills: 9 (acf + 8 sub-skills)
+- Skills: 10 (acf + 9 sub-skills)
 - Mirrors: skills/ ↔ .devin/skills/ (in sync)
 - Agents: 6 supported (devin, claude, cursor, codex, agents, opencode)
 </stack>
 
 <tests>
-- bash scripts/validate-skills.sh (17 skills)
+- bash scripts/validate-skills.sh (19 skills)
 - bash scripts/test-install.sh (12 tests)
 - bash scripts/test-validate.sh (9 tests)
 - bash scripts/test-integration.sh (6 tests)
@@ -89,6 +89,7 @@ ACF orchestrator — crafting context-rich issues and PRs
 
 <architecture>
 - Pattern: deepwork + oracle (orchestrator + sub-skills)
+- Phases: 0-8 (graph-scope → context-load → ... → caveman)
 - Source: skills/ (portable) + .devin/skills/ (Devin mirror)
 - Installer: install.sh (--all, --agent, auto-detect)
 - Templates: issue-contextualized.md, pr-contextualized.md
@@ -111,7 +112,7 @@ COMPACTED
 # Simulated caveman snapshot (phase 8 — <500 tokens)
 generate_caveman() {
   cat <<'CAVEMAN'
-ACF|9skills|6agents|8phases
+ACF|10skills|6agents|9phases
 →issue-craft
 STACK:14issues|0orphan|0stale
 TESTS:validate-skills|test-install|test-validate|test-integration

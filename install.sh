@@ -2,8 +2,8 @@
 # =============================================================================
 # ACF — Universal Multi-Agent Skill Installer
 # =============================================================================
-# Installs the ACF orchestrator (acf/SKILL.md) and all 8 sub-skills
-# (01-context-load/ through 08-caveman/) into a target project, for one or
+# Installs the ACF orchestrator (acf/SKILL.md) and all 9 sub-skills
+# (01-context-load/ through 09-graph-scope/) into a target project, for one or
 # more AI coding agents.
 #
 # Usage:
@@ -32,7 +32,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Source skill locations inside the ACF repo.
 #   - Orchestrator lives at .devin/skills/acf/
-#   - The 8 sub-skills live at skills/01-context-load/ ... skills/08-caveman/
+#   - The 9 sub-skills live at skills/01-context-load/ ... skills/09-graph-scope/
 ORCHESTRATOR_SRC="${SCRIPT_DIR}/.devin/skills/acf"
 SUBSKILLS_SRC="${SCRIPT_DIR}/skills"
 
@@ -99,7 +99,7 @@ install_for_agent() {
     die "Orchestrator source not found: $ORCHESTRATOR_SRC"
   fi
 
-  # Copy all 8 sub-skills (01-context-load/ through 08-caveman/).
+  # Copy all 9 sub-skills (01-context-load/ through 09-graph-scope/).
   if [[ -d "$SUBSKILLS_SRC" ]]; then
     local sub
     for sub in "$SUBSKILLS_SRC"/*/; do
@@ -214,5 +214,5 @@ for agent in "${SELECTED_AGENTS[@]}"; do
 done
 
 echo ""
-echo "Done. Installed ACF orchestrator + 8 sub-skills to ${#SELECTED_AGENTS[@]} agent(s)."
+echo "Done. Installed ACF orchestrator + 9 sub-skills to ${#SELECTED_AGENTS[@]} agent(s)."
 exit 0

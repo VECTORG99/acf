@@ -5,8 +5,8 @@
 
 ## Current Phase: Alpha (v0.3)
 
-ACF is in **alpha**. The core architecture is sound, the 8-phase pipeline is
-designed, all skills are documented, and the test suite now covers the
+ACF is in **alpha**. The core architecture is sound, the 9-phase pipeline
+(0-8) is designed, all skills are documented, and the test suite now covers the
 installer, validator, integration, and compaction benchmark. The system has
 not been battle-tested in production across multiple real projects, and the
 multi-agent compatibility layer needs manual verification on each agent.
@@ -46,7 +46,7 @@ What we have (the 65%):
 - Multi-agent compatibility layer (6 agents, tested installer)
 - Security baseline (SECURITY.md, CI secret scan, CODEOWNERS)
 - Comprehensive documentation (7 docs)
-- Test suite: 35 tests across 4 suites (validate, install, integration, benchmark)
+- Test suite: 37 tests across 4 suites (validate, install, integration, benchmark)
 - Compaction benchmark: 98% savings (compacted), 99% (caveman/bare)
 
 What we need (the remaining 35%):
@@ -63,7 +63,7 @@ What we need (the remaining 35%):
 
 **Goal**: Make ACF testable and installable across all agents.
 
-- [x] 8-phase pipeline designed and documented
+- [x] 9-phase pipeline (0-8) designed and documented
 - [x] Compaction (phase 7) — Kimi CLI-inspired
 - [x] Caveman (phase 8) — extreme compression
 - [x] Multi-agent compatibility (install.sh, agentskills.io spec)

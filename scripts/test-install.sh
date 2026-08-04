@@ -86,10 +86,10 @@ if [[ $? -eq 0 ]]; then
       all_ok=0
       break
     fi
-    # Should have 9 SKILL.md files (acf + 8 sub-skills)
+    # Should have 10 SKILL.md files (acf + 9 sub-skills)
     n=$(count_skills "${tmp}/${agent_dir}")
     if [[ "$n" -ne 10 ]]; then
-      fail "agent dir $agent_dir has $n skills (expected 9)"
+      fail "agent dir $agent_dir has $n skills (expected 10)"
       all_ok=0
       break
     fi

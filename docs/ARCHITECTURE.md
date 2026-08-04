@@ -5,14 +5,21 @@
 ACF follows the **deepwork + oracle** pattern: one orchestrator skill
 that manages a pipeline of phases, each delegated to a separate sub-skill. The
 orchestrator is a scheduler, not an implementation worker. It also includes
-**context compaction** (phase 7, inspired by Kimi CLI) and **caveman mode**
-(phase 8, extreme compression) so the same pipeline runs on any context window.
+**graph-scope** (phase 0, dependency-graph decomposition), **context compaction**
+(phase 7, inspired by Kimi CLI), and **caveman mode** (phase 8, extreme
+compression) so the same pipeline runs on any context window and any project
+size.
 
 ```
                     ┌─────────────────┐
                     │      acf        │  (orchestrator skill)
                     │  .devin/skills/ │
                     └────────┬────────┘
+                             │
+                ┌────────────▼───────────┐
+                │  graph-scope (09)      │  phase 0 (large projects)
+                │  dependency graph      │  narrows context-load scope
+                └────────────┬───────────┘
                              │
           ┌────────┬─────────┼──────────┬──────────┬──────────┬──────────┐
           ▼        ▼         ▼          ▼          ▼          ▼          ▼
@@ -49,7 +56,8 @@ acf/
 │   ├── 05-frontend-preview/SKILL.md    ← phase 5 mirror (Devin-native)
 │   ├── 06-label-metadata/SKILL.md      ← label taxonomy mirror (Devin-native)
 │   ├── 07-compaction/SKILL.md          ← compaction mirror (Devin-native)
-│   └── 08-caveman/SKILL.md             ← caveman mirror (Devin-native)
+│   ├── 08-caveman/SKILL.md             ← caveman mirror (Devin-native)
+│   └── 09-graph-scope/SKILL.md         ← graph-scope mirror (Devin-native)
 ├── skills/                             ← portable source of truth (OpenCode, Claude Code, etc.)
 │   ├── 01-context-load/SKILL.md        ← phase 1: read MDs, build snapshot
 │   ├── 02-stack-audit/SKILL.md         ← phase 2: audit open stack
@@ -58,7 +66,8 @@ acf/
 │   ├── 05-frontend-preview/SKILL.md    ← phase 5: visual diff (optional)
 │   ├── 06-label-metadata/SKILL.md      ← cross-cutting: label taxonomy
 │   ├── 07-compaction/SKILL.md          ← phase 7: Kimi-inspired compaction
-│   └── 08-caveman/SKILL.md             ← phase 8: extreme compression
+│   ├── 08-caveman/SKILL.md             ← phase 8: extreme compression
+│   └── 09-graph-scope/SKILL.md         ← phase 0: dependency graph + blast radius
 ├── docs/
 │   ├── ARCHITECTURE.md                 ← this file
 │   ├── FLOW.md                         ← end-to-end flow diagram
@@ -90,7 +99,9 @@ Following the deepwork model, each phase is a separate SKILL.md because:
 ## Data Flow
 
 ```
-context-load ──► snapshot (paths + facts, compressed)
+graph-scope ──► scoped file list (affected subgraph, large projects)
+                        │
+context-load ──► snapshot (paths + facts, compressed — scoped if graph-scope ran)
                         │
 stack-audit ──► findings (orphan PRs, stale issues, lib opportunities)
                         │
@@ -128,7 +139,7 @@ ACF has three compression tiers, each building on the previous:
 
 | Tier | Phase | Target tokens | Technique | Token savings |
 |------|-------|--------------|-----------|---------------|
-| Full | 1-6 | ~2000 | Paths, labels, counts | ~70% vs traditional |
+| Full | 0-6 | ~2000 | Paths, labels, counts, scoped subgraph | ~70% vs traditional |
 | Compacted | 7 | ~800 | Tail-preservation, priority-based, XML-tagged, first-person handoff | ~88% vs traditional |
 | Caveman | 8 | <500 | No prose, symbols over words, bare minimum | ~93% vs traditional |
 | Bare caveman | 8 (last resort) | ~100 | Only NOW + NEXT + TESTS + CI | ~97% vs traditional |

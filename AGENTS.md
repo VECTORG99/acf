@@ -44,7 +44,7 @@
 | Dependencies | `gh` CLI, optional: Playwright (frontend-preview) |
 | Compaction | Kimi CLI-inspired (phase 7) + caveman extreme mode (phase 8) |
 | Security | SECURITY.md, CODEOWNERS, CI secret scan, skill validation CI |
-| Tests | 4 suites (validate, install, integration, benchmark) — 35 tests, all passing |
+| Tests | 4 suites (validate, install, integration, benchmark) — 37 tests, all passing |
 
 ---
 
