@@ -19,7 +19,7 @@ multi-agent compatibility layer needs manual verification on each agent.
 | Skill content | Done | 3 | All 9 SKILL.md written, graph-scope added, not iteratively tested |
 | Multi-agent compat | In progress | 2 | install.sh + agentskills.io compliance added, not tested on all agents |
 | Security | In progress | 2 | SECURITY.md, CI secret scan added, no audit done |
-| Testing | Done | 3 | 4 test suites (validate, install, integration, benchmark) — 37 tests passing |
+| Testing | Done | 3 | 4 test suites (validate, install, integration, benchmark) — 38 tests passing |
 | Documentation | Done | 4 | 7 docs (ARCHITECTURE, FLOW, IDEAS, PROCESS, COMPACTION, COMPATIBILITY, ROADMAP) |
 | Compaction | Benchmarked | 4 | Kimi-inspired design + benchmark: 284 tokens compacted (98% savings) |
 | Caveman | Benchmarked | 4 | Extreme compression + benchmark: 64 tokens caveman, 26 bare (99% savings) |
@@ -46,7 +46,7 @@ What we have (the 65%):
 - Multi-agent compatibility layer (6 agents, tested installer)
 - Security baseline (SECURITY.md, CI secret scan, CODEOWNERS)
 - Comprehensive documentation (7 docs)
-- Test suite: 37 tests across 4 suites (validate, install, integration, benchmark)
+- Test suite: 38 tests across 4 suites (validate, install, integration, benchmark)
 - Compaction benchmark: 98% savings (compacted), 99% (caveman/bare)
 
 What we need (the remaining 35%):
@@ -69,7 +69,7 @@ What we need (the remaining 35%):
 - [x] Multi-agent compatibility (install.sh, agentskills.io spec)
 - [x] Security baseline (SECURITY.md, CI secret scan, CODEOWNERS)
 - [x] Skill validation CI (validate-skills.sh)
-- [x] Test suite: installer, validator, integration, benchmark (37 tests)
+- [x] Test suite: installer, validator, integration, benchmark (38 tests)
 - [x] Benchmark: compaction 98% savings, caveman 99% savings (measured)
 - [x] Graph-scope (phase 0): dependency graph + blast radius, zero dependencies
 - [ ] Test install on Claude Code, Cursor, Codex, OpenCode, Devin (manual)

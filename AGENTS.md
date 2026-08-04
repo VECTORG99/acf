@@ -13,7 +13,7 @@
 6. **docs/COMPACTION.md** — Context compaction research (Kimi CLI) and caveman mode
 7. **docs/COMPATIBILITY.md** — Multi-agent compatibility (agentskills.io spec)
 8. **docs/ROADMAP.md** — Product roadmap and maturity assessment
-9. **.devin/skills/acf/SKILL.md** — Orchestrator skill
+9. **skills/acf/SKILL.md** — Orchestrator skill (source of truth, mirrored at `.devin/skills/acf/`)
 10. **skills/01-context-load/SKILL.md** — Phase 1: context loading (mirrored at `.devin/skills/01-context-load/`)
 11. **skills/02-stack-audit/SKILL.md** — Phase 2: stack auditing (mirrored at `.devin/skills/02-stack-audit/`)
 12. **skills/03-issue-craft/SKILL.md** — Phase 3: issue crafting (mirrored at `.devin/skills/03-issue-craft/`)
@@ -44,7 +44,7 @@
 | Dependencies | `gh` CLI, optional: Playwright (frontend-preview) |
 | Compaction | Kimi CLI-inspired (phase 7) + caveman extreme mode (phase 8) |
 | Security | SECURITY.md, CODEOWNERS, CI secret scan, skill validation CI |
-| Tests | 4 suites (validate, install, integration, benchmark) — 37 tests, all passing |
+| Tests | 4 suites (validate, install, integration, benchmark) — 38 tests, all passing |
 
 ---
 
@@ -172,7 +172,6 @@ cp -r .devin/skills/* /target/project/.devin/skills/
 
 **Claude Code / Cursor / Codex / OpenCode / OpenClaw:**
 ```bash
-cp -r .devin/skills/acf /target/project/.claude/skills/
 cp -r skills/* /target/project/.claude/skills/
 ```
 
@@ -202,7 +201,7 @@ chore:    Build, config, tooling
 
 | Purpose | File (portable) | Devin mirror |
 |---------|------|------|
-| Orchestrator skill | `.devin/skills/acf/SKILL.md` | — |
+| Orchestrator skill | `skills/acf/SKILL.md` | `.devin/skills/acf/SKILL.md` |
 | Phase 1: context-load | `skills/01-context-load/SKILL.md` | `.devin/skills/01-context-load/SKILL.md` |
 | Phase 2: stack-audit | `skills/02-stack-audit/SKILL.md` | `.devin/skills/02-stack-audit/SKILL.md` |
 | Phase 3: issue-craft | `skills/03-issue-craft/SKILL.md` | `.devin/skills/03-issue-craft/SKILL.md` |

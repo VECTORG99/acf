@@ -48,7 +48,11 @@ size.
 ```
 acf/
 ├── .devin/skills/
-│   ├── acf/SKILL.md                    ← orchestrator (Devin-native)
+│   ├── acf/SKILL.md                    ← orchestrator (Devin mirror)
+│   │   └── references/                 ← progressive disclosure (loaded on demand)
+│   │       ├── phase-details.md
+│   │       ├── installation.md
+│   │       └── compaction-tiers.md
 │   ├── 01-context-load/SKILL.md        ← phase 1 mirror (Devin-native)
 │   ├── 02-stack-audit/SKILL.md         ← phase 2 mirror (Devin-native)
 │   ├── 03-issue-craft/SKILL.md         ← phase 3 mirror (Devin-native)
@@ -59,6 +63,11 @@ acf/
 │   ├── 08-caveman/SKILL.md             ← caveman mirror (Devin-native)
 │   └── 09-graph-scope/SKILL.md         ← graph-scope mirror (Devin-native)
 ├── skills/                             ← portable source of truth (OpenCode, Claude Code, etc.)
+│   ├── acf/SKILL.md                    ← orchestrator (source of truth, lean body + references/)
+│   │   └── references/                 ← progressive disclosure (loaded on demand)
+│   │       ├── phase-details.md
+│   │       ├── installation.md
+│   │       └── compaction-tiers.md
 │   ├── 01-context-load/SKILL.md        ← phase 1: read MDs, build snapshot
 │   ├── 02-stack-audit/SKILL.md         ← phase 2: audit open stack
 │   ├── 03-issue-craft/SKILL.md         ← phase 3: craft issue

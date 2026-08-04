@@ -70,13 +70,13 @@ ACF orchestrator — crafting context-rich issues and PRs
 </current_focus>
 
 <stack>
-- Skills: 10 (acf + 9 sub-skills)
-- Mirrors: skills/ ↔ .devin/skills/ (in sync)
+- Skills: 10 (acf + 9 sub-skills, mirrored in skills/ + .devin/skills/)
+- Mirrors: skills/ ↔ .devin/skills/ (in sync, including acf/)
 - Agents: 6 supported (devin, claude, cursor, codex, agents, opencode)
 </stack>
 
 <tests>
-- bash scripts/validate-skills.sh (19 skills)
+- bash scripts/validate-skills.sh (20 skills)
 - bash scripts/test-install.sh (12 tests)
 - bash scripts/test-validate.sh (9 tests)
 - bash scripts/test-integration.sh (6 tests)

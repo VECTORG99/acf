@@ -86,7 +86,7 @@ budget is exceeded.
 ├── 08-caveman/          → extreme compression <500 tokens
 └── 09-graph-scope/      → dependency graph + blast radius (cross-cutting)
 
-skills/                  → portable source of truth (same 9 sub-skills)
+skills/                  → portable source of truth (orchestrator + 9 sub-skills)
 ```
 
 `skills/` is the source of truth; `.devin/skills/*` are kept-in-sync
@@ -159,7 +159,7 @@ bash scripts/test-all.sh
 | `test-integration.sh` | 6 | Install → validate, byte-identical, preserves existing, no leaks |
 | `benchmark-compaction.sh` | — | Token counts: full → compacted (98%) → caveman (99%) → bare (99%) |
 
-All 37 tests pass. CI runs them on every push and PR.
+All 38 tests pass. CI runs them on every push and PR.
 
 ## Installation
 
@@ -188,6 +188,13 @@ cp -r .devin/skills/* /target-project/.devin/skills/
 cp -r .devin/skills/acf /target-project/.claude/skills/
 cp -r skills/* /target-project/.claude/skills/
 ```
+
+(Replace `.claude/skills/` with the appropriate path for your agent — see
+`docs/COMPATIBILITY.md` for the path table.)
+
+> **Note**: `skills/` now includes `skills/acf/` (the orchestrator source of
+> truth), so `cp -r skills/*` copies both the orchestrator and all 9
+> sub-skills. The `.devin/skills/acf` copy above is redundant but harmless.
 
 ### Labels
 

@@ -100,10 +100,14 @@ install_for_agent() {
   fi
 
   # Copy all 9 sub-skills (01-context-load/ through 09-graph-scope/).
+  # Skip acf/ — it's the orchestrator, already copied above.
   if [[ -d "$SUBSKILLS_SRC" ]]; then
     local sub
     for sub in "$SUBSKILLS_SRC"/*/; do
       [[ -d "$sub" ]] || continue
+      local base
+      base="$(basename "$sub")"
+      [[ "$base" == "acf" ]] && continue
       cp -R "$sub" "$dest/"
     done
   else

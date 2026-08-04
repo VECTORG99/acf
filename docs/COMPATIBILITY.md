@@ -92,7 +92,11 @@ After installation, the target project contains, for example:
 ```
 .claude/skills/
 ├── acf/                  # Orchestrator
-│   └── SKILL.md
+│   ├── SKILL.md
+│   └── references/       # Progressive disclosure (loaded on demand)
+│       ├── phase-details.md
+│       ├── installation.md
+│       └── compaction-tiers.md
 ├── 01-context-load/      # Phase 1
 │   └── SKILL.md
 ├── 02-stack-audit/       # Phase 2
@@ -159,10 +163,7 @@ Valid names: `devin`, `claude`, `cursor`, `codex`, `agents`, `opencode`.
 If you prefer not to use the installer, you can copy the files directly:
 
 ```bash
-# Orchestrator
-cp -r .devin/skills/acf /target-project/.claude/skills/
-
-# All 9 sub-skills
+# Orchestrator + all 9 sub-skills (skills/ is the source of truth)
 cp -r skills/* /target-project/.claude/skills/
 ```
 
