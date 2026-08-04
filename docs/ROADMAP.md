@@ -94,7 +94,8 @@ What we need (the remaining 35%):
 
 - [ ] List on awesome-claude-skills, awesome-claude-code-and-skills
 - [ ] Write a blog post / demo video showing ACF in action
-- [ ] Create a benchmark report (token savings, CI pass rate)
+- [x] Create a benchmark report (token savings) — see docs/BENCHMARKS.md
+- [ ] Track CI pass rate (needs CI history)
 - [ ] Add CONTRIBUTING.md governance (done — iterate based on feedback)
 - [ ] First external contributor
 - [ ] Marketplace listing (Agensi or similar)
