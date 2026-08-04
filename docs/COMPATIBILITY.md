@@ -207,3 +207,114 @@ ACF's compaction (phase 7) and caveman (phase 8) modes.
 | Codex CLI | `.codex/skills/` | `codex` |
 | OpenClaw | `.agents/skills/` | `agents` |
 | OpenCode | `.opencode/skills/` | `opencode` |
+
+---
+
+## Compatibility Test Matrix
+
+The following matrix tracks the verification status of ACF across all 6
+supported agents. There are two dimensions:
+
+1. **Skills discovered** — can the agent find and load all 10 SKILL.md files
+   after installation? This is **automated** and verified by
+   `scripts/test-compatibility.sh`.
+2. **Triggers correctly** — does the agent actually invoke the orchestrator
+   and sub-skills at the right moments based on the trigger phrases in each
+   `description` field? This requires a **live agent session** and cannot be
+   automated from the repository.
+
+| Agent | Version | Install path | Skills discovered | Triggers correctly | Notes |
+|-------|---------|--------------|-------------------|--------------------|-------|
+| Devin | 0.3.0 | `.devin/skills/` | PASS (automated) | NEEDS HUMAN VERIFICATION | Native agent; `.devin/skills/` is the canonical mirror source |
+| Claude Code | 0.3.0 | `.claude/skills/` | PASS (automated) | NEEDS HUMAN VERIFICATION | Claude.ai uploads limit descriptions to ~200 chars; orchestrator desc is 190 chars, compatible |
+| Cursor | 0.3.0 | `.cursor/skills/` | PASS (automated) | NEEDS HUMAN VERIFICATION | Loads skills from `.cursor/skills/`; no known description length limit beyond the 1024-char spec |
+| Codex CLI | 0.3.0 | `.codex/skills/` | PASS (automated) | NEEDS HUMAN VERIFICATION | OpenAI Codex CLI follows the agentskills.io spec; no known quirks |
+| OpenClaw | 0.3.0 | `.agents/skills/` | PASS (automated) | NEEDS HUMAN VERIFICATION | Uses generic `.agents/skills/` shared directory (common-agents convention) |
+| OpenCode | 0.3.0 | `.opencode/skills/` | PASS (automated) | NEEDS HUMAN VERIFICATION | Ships its own `caveman` skill in `caveman/` (bare dir); ACF uses `08-caveman/` — no collision |
+
+### How to run the automated compatibility test
+
+```bash
+# Test all 6 agents (installs to a temp dir, verifies each):
+bash scripts/test-compatibility.sh
+
+# Test a single agent in a specific project:
+bash scripts/test-compatibility.sh devin /path/to/project
+
+# Run internal consistency checks (no install needed):
+bash scripts/test-compatibility.sh --self-test
+```
+
+The automated tester verifies, for each agent:
+
+- The skill directory exists after installation
+- All 10 SKILL.md files are present (1 orchestrator + 9 sub-skills)
+- Every SKILL.md has parseable YAML frontmatter with `name`, `description`,
+  and `metadata.version` fields
+- The `references/` directory (progressive disclosure files) is installed
+  alongside the orchestrator
+- All `metadata.version` fields match the repo's `VERSION` file
+
+### Per-agent notes
+
+#### Devin (`.devin/skills/`)
+
+Devin is the canonical development agent for ACF. The `.devin/skills/`
+directory in the repository is the **source mirror** — `install.sh` copies
+from `.devin/skills/acf/` (orchestrator) and `skills/` (sub-skills) into the
+target. No known compatibility issues. All 10 skills install and validate
+cleanly.
+
+#### Claude Code (`.claude/skills/`)
+
+Claude Code loads skills from `.claude/skills/` in the project root. When
+uploading skills to Claude.ai (the web interface), description fields are
+limited to approximately 200 characters. ACF's orchestrator description is
+**190 characters** (measured after block-scalar folding), which is within
+the limit. All sub-skill descriptions are shorter. No truncation risk.
+
+#### Cursor (`.cursor/skills/`)
+
+Cursor follows the agentskills.io spec and loads skills from
+`.cursor/skills/`. No known description length restrictions beyond the
+1024-character spec maximum. All 10 skills install and validate cleanly.
+
+#### Codex CLI (`.codex/skills/`)
+
+OpenAI's Codex CLI uses `.codex/skills/` and follows the agentskills.io
+spec. No known quirks. All 10 skills install and validate cleanly.
+
+#### OpenClaw (`.agents/skills/`)
+
+OpenClaw uses the generic `.agents/skills/` directory, following the
+common-agents convention. This directory may be shared across multiple
+agent runtimes. ACF installs into it identically to the other agents. No
+known compatibility issues.
+
+#### OpenCode (`.opencode/skills/`)
+
+OpenCode ships its own `caveman` skill in a bare `caveman/` directory.
+ACF's caveman skill lives in `08-caveman/` (numeric-prefixed), so **no
+directory collision** occurs when both are installed in the same project.
+The two caveman skills serve different purposes (see
+[The "Caveman" Naming section](#the-caveman-naming-acf-vs-opencode) above).
+All 10 ACF skills install and validate cleanly alongside OpenCode's
+native skills.
+
+### Trigger verification protocol (for humans)
+
+To complete the "triggers correctly" column for an agent, follow this
+protocol in a live session:
+
+1. Install ACF into a test project: `./install.sh /test-project --agent <name>`
+2. Open the agent in the test project
+3. Issue a trigger phrase from the orchestrator description (e.g.,
+   "create an issue for...", "audit the stack", "scope this change")
+4. Verify the agent discovers and invokes the `acf` orchestrator skill
+5. Verify the orchestrator delegates to the appropriate sub-skill
+   (e.g., `context-load` for context gathering)
+6. Record the result (PASS/FAIL) and any quirks in the matrix above
+
+Trigger phrases are embedded in each skill's `description` frontmatter
+field. See the individual SKILL.md files for the exact phrases each
+skill responds to.

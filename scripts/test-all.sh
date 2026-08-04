@@ -17,6 +17,7 @@ SUITES=(
   "Skill Validation"   "${SCRIPT_DIR}/test-validate.sh"
   "Installer"          "${SCRIPT_DIR}/test-install.sh"
   "Integration"        "${SCRIPT_DIR}/test-integration.sh"
+  "Compatibility"      "${SCRIPT_DIR}/test-compatibility.sh"
   "Compaction Bench"   "${SCRIPT_DIR}/benchmark-compaction.sh"
 )
 
