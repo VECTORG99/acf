@@ -6,6 +6,8 @@ description: >-
   compressed body. Use when ACF delegates issue creation, or when the
   user asks to "create an issue", "armar un issue", or "write a contextualized
   issue".
+metadata:
+  version: "0.3.0"
 ---
 
 # Issue-Craft

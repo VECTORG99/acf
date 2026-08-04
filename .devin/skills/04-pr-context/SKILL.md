@@ -5,6 +5,8 @@ description: >-
   criteria, test commands, CI check names, and scope lock. Use when ACF
   delegates PR creation, or when the user asks to "open a PR", "lanzar un PR",
   or "create a pull request with context".
+metadata:
+  version: "0.3.0"
 ---
 
 # PR-Context

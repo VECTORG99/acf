@@ -10,6 +10,7 @@
 #   2. `name` field exists, is lowercase + hyphens only, max 64 chars
 #   3. `description` field exists, max 1024 chars
 #   4. Body (content after frontmatter) is under 500 lines
+#   5. `metadata.version` exists and matches the VERSION file (if present)
 #
 # Prints PASS/FAIL for each skill and a summary. Exits 0 if all pass, 1 if any
 # fail.
@@ -19,6 +20,12 @@ set -euo pipefail
 # Resolve the repo root (directory containing this script's parent).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+# Read the canonical version from VERSION (if present) for consistency checks.
+CANONICAL_VERSION=""
+if [[ -f "${REPO_ROOT}/VERSION" ]]; then
+  CANONICAL_VERSION="$(tr -d '[:space:]' < "${REPO_ROOT}/VERSION")"
+fi
 
 # Counters.
 PASS=0
@@ -135,6 +142,22 @@ validate_skill() {
   body_lines="$(count_body_lines "$file")"
   if [[ $body_lines -ge 500 ]]; then
     errors+=("body is ${body_lines} lines (must be under 500)")
+  fi
+
+  # 5. metadata.version exists and matches VERSION (if VERSION is present).
+  if [[ -n "$CANONICAL_VERSION" ]]; then
+    local ver
+    ver="$(printf '%s\n' "$fm" | awk -F'"' '
+      /^[[:space:]]*version:[[:space:]]*"/ {print $2; exit}
+      /^[[:space:]]*version:[[:space:]]*/ {
+        v=$0; sub(/^[[:space:]]*version:[[:space:]]*/,"",v); print v; exit
+      }
+    ')"
+    if [[ -z "$ver" ]]; then
+      errors+=("missing 'metadata.version' field (expected ${CANONICAL_VERSION})")
+    elif [[ "$ver" != "$CANONICAL_VERSION" ]]; then
+      errors+=("metadata.version is '${ver}' but VERSION file says '${CANONICAL_VERSION}'")
+    fi
   fi
 
   # Report.

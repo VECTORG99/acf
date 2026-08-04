@@ -5,6 +5,8 @@ description: >-
   that replaces free-text body content as the primary retrieval mechanism. Use
   when ACF needs to assign labels to issues or PRs, or when the user
   asks about "label conventions", "issue metadata", or "taxonomy".
+metadata:
+  version: "0.3.0"
 ---
 
 # Label & Metadata

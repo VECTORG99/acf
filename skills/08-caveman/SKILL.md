@@ -7,6 +7,8 @@ description: >-
   budget is critical, when the model has a very small context window, or
   when the user asks for "caveman mode", "extreme compression", or "bare
   minimum context".
+metadata:
+  version: "0.3.0"
 ---
 
 # Caveman

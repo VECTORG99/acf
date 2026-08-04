@@ -6,6 +6,8 @@ description: >-
   ACF delegates stack analysis, or when the user asks to "check the
   stack", "find orphan PRs", "review open issues", or "what's missing in the
   stack".
+metadata:
+  version: "0.3.0"
 ---
 
 # Stack-Audit

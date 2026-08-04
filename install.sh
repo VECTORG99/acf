@@ -30,6 +30,13 @@ set -euo pipefail
 # Resolve the directory where this script lives (the ACF repo root).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Read the version from the VERSION file (single source of truth).
+VERSION_FILE="${SCRIPT_DIR}/VERSION"
+ACF_VERSION="unknown"
+if [[ -f "$VERSION_FILE" ]]; then
+  ACF_VERSION="$(tr -d '[:space:]' < "$VERSION_FILE")"
+fi
+
 # Source skill locations inside the ACF repo.
 #   - Orchestrator lives at .devin/skills/acf/
 #   - The 9 sub-skills live at skills/01-context-load/ ... skills/09-graph-scope/
@@ -57,6 +64,8 @@ AGENT_ORDER=(devin claude cursor codex agents opencode)
 usage() {
   cat >&2 <<EOF
 Usage: $(basename "$0") <target-project> [--all | --agent <name>]
+       $(basename "$0") --version
+       $(basename "$0") -h | --help
 
 Arguments:
   <target-project>   Path to the project where ACF skills will be installed.
@@ -66,6 +75,8 @@ Flags:
                      if they do not exist).
   --agent <name>     Install only to the specified agent's directory.
                      <name> must be one of: ${AGENT_ORDER[*]}
+  --version          Print the ACF version and exit.
+  -h, --help         Print this help message and exit.
 
 If no flag is given, the script auto-detects which agent directories already
 exist in the target project and installs to all of them.
@@ -121,6 +132,20 @@ install_for_agent() {
 # Argument parsing
 # -----------------------------------------------------------------------------
 
+# Handle --version and --help before requiring a target path.
+if [[ $# -ge 1 ]]; then
+  case "$1" in
+    --version)
+      echo "ACF v${ACF_VERSION}"
+      exit 0
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+  esac
+fi
+
 # Need at least one argument (the target path).
 if [[ $# -lt 1 ]]; then
   usage
@@ -152,10 +177,6 @@ while [[ $# -gt 0 ]]; do
         [[ "$a" == "$SINGLE_AGENT" ]] && valid=1
       done
       [[ $valid -eq 1 ]] || die "Unknown agent '${SINGLE_AGENT}'. Valid: ${AGENT_ORDER[*]}"
-      ;;
-    -h|--help)
-      usage
-      exit 0
       ;;
     *)
       usage

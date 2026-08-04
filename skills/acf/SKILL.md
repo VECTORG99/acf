@@ -4,6 +4,8 @@ description: >-
   Craft context-rich GitHub issues and PRs that pass CI first try. Audit orphan
   PRs, scope changes, compact context. Triggers: create issue, open PR, armar un
   issue, audit stack, scope change.
+metadata:
+  version: "0.3.0"
 ---
 
 # ACF

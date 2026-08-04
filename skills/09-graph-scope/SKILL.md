@@ -10,6 +10,8 @@ description: >-
   changing X", "map the dependencies", "scope this change", or when ACF
   detects the project is large enough that full context-load would waste
   tokens.
+metadata:
+  version: "0.3.0"
 ---
 
 # Graph-Scope

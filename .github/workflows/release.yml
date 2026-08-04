@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version from tag
+        id: version
+        run: |
+          # Strip the leading 'v' from the tag name.
+          TAG="${GITHUB_REF_NAME#v}"
+          echo "version=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Extracted version: ${TAG}"
+
+      - name: Verify VERSION file matches tag
+        run: |
+          FILE_VERSION="$(tr -d '[:space:]' < VERSION)"
+          TAG_VERSION="${{ steps.version.outputs.version }}"
+          if [[ "$FILE_VERSION" != "$TAG_VERSION" ]]; then
+            echo "::error::VERSION file (${FILE_VERSION}) does not match tag (${TAG_VERSION})"
+            exit 1
+          fi
+          echo "VERSION file matches tag: ${FILE_VERSION}"
+
+      - name: Verify all SKILL.md metadata.version matches
+        run: |
+          EXPECTED="${{ steps.version.outputs.version }}"
+          errors=0
+          for f in $(find . -name "SKILL.md" -not -path "*/.git/*"); do
+            ver=$(awk -F'"' '/^[[:space:]]*version:[[:space:]]*"/ {print $2; exit}' "$f")
+            if [[ "$ver" != "$EXPECTED" ]]; then
+              echo "::error::${f} has metadata.version '${ver}' (expected '${EXPECTED}')"
+              errors=$((errors + 1))
+            fi
+          done
+          if [[ $errors -gt 0 ]]; then
+            echo "::error::${errors} skill(s) have mismatched versions"
+            exit 1
+          fi
+          echo "All SKILL.md metadata.version fields match ${EXPECTED}"
+
+      - name: Extract changelog section
+        id: changelog
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          # Extract the changelog section for this version (between ## [X.Y.Z] and the next ## [)
+          CHANGELOG_BODY=$(awk -v v="${VERSION}" '
+            BEGIN { capture = 0 }
+            $0 ~ "^## \\[" v "\\]" { capture = 1; next }
+            /^## \[/ && capture { exit }
+            capture { print }
+          ' CHANGELOG.md)
+          if [[ -z "$CHANGELOG_BODY" ]]; then
+            echo "::error::No changelog section found for version ${VERSION}"
+            exit 1
+          fi
+          # Write to a file for the release body (multi-line safe)
+          printf '%s\n' "$CHANGELOG_BODY" > /tmp/release-body.md
+          echo "Extracted changelog for ${VERSION}:"
+          cat /tmp/release-body.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "ACF v${{ steps.version.outputs.version }}"
+          body_path: /tmp/release-body.md
+          draft: false
+          prerelease: ${{ startsWith(steps.version.outputs.version, '0.') }}
+          generate_release_notes: false
