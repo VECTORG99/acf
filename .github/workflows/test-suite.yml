@@ -26,6 +26,11 @@ jobs:
           chmod +x scripts/*.sh
           bash scripts/test-all.sh
 
+      - name: Run behavior test harness
+        run: |
+          chmod +x tests/*.sh
+          bash tests/run-all.sh
+
       - name: Upload benchmark results
         if: always()
         run: |
