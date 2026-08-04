@@ -80,6 +80,8 @@ ACF orchestrator — crafting context-rich issues and PRs
 - bash scripts/test-install.sh (12 tests)
 - bash scripts/test-validate.sh (9 tests)
 - bash scripts/test-integration.sh (6 tests)
+- bash scripts/test-compatibility.sh (31 tests)
+- bash tests/run-all.sh (95 behavior tests)
 </tests>
 
 <ci>

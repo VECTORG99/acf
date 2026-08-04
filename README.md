@@ -154,12 +154,18 @@ bash scripts/test-all.sh
 
 | Suite | Tests | What it covers |
 |-------|-------|----------------|
-| `test-validate.sh` | 9 | Frontmatter, name, description, body length, mirror sync |
+| `test-validate.sh` | 9 | Frontmatter, name, description, body length, version, mirror sync |
 | `test-install.sh` | 12 | All 6 agents, --all, --agent, auto-detect, errors, idempotency |
 | `test-integration.sh` | 6 | Install → validate, byte-identical, preserves existing, no leaks |
+| `test-compatibility.sh` | 31 | Per-agent install + skill discovery + frontmatter + references/ |
 | `benchmark-compaction.sh` | — | Token counts: full → compacted (98%) → caveman (99%) → bare (99%) |
 
-All 38 tests pass. CI runs them on every push and PR.
+Plus 8 behavior test suites (`tests/run-all.sh`, 95 tests) that verify
+skill output structure: context-load snapshots, stack-audit findings,
+issue/PR body format, compaction XML tags, caveman token limits, label
+taxonomy, orchestrator delegation.
+
+All 164 tests pass (69 script + 95 behavior). CI runs them on every push and PR.
 
 ## Installation
 
