@@ -1,0 +1,12 @@
+{
+  "name": "acf-frontend-preview-test",
+  "version": "1.0.0",
+  "description": "Playwright integration test for ACF frontend-preview phase (issue #14)",
+  "type": "module",
+  "scripts": {
+    "test": "node test-frontend-preview.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.40.0"
+  }
+}
