@@ -121,7 +121,7 @@ What we need (the remaining 35%):
 - [ ] Continuous stack monitoring (timer-based, like homedir's worker)
 - [ ] Cross-repo stack audit (monorepo / org level)
 - [ ] Automated issue decomposition (Complex → child issues)
-- [ ] MCP server for ACF (so any agent can use it via MCP)
+- [x] MCP server for ACF (so any agent can use it via MCP) — done in v0.3.0 (`mcp-server/`)
 - [ ] ACF-as-a-service (web UI for crafting issues/PRs)
 - [ ] Integration with GitHub Actions (auto-label, auto-validate on issue create)
 - [ ] Multi-language support (Spanish, Portuguese, English — already partial)
@@ -158,8 +158,9 @@ What we need (the remaining 35%):
 
 8. **Marketplace listing** — Agensi or similar for one-click install.
 
-9. **MCP server** — so ACF works with any MCP-compatible agent, not just those
-   that support the SKILL.md format.
+9. **MCP server** — done in v0.3.0 (`mcp-server/`). ACF now works with any
+   MCP-compatible agent (GitHub Copilot, Aider, Continue, Zed, etc.), not
+   just those that support the SKILL.md format.
 
 ## Competitive Landscape
 

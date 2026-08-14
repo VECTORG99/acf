@@ -224,6 +224,42 @@ Once installed, skills trigger individually or together:
 - "contextualiza este issue antes de lanzarlo" → full pipeline
 - "que se rompe si cambio Constants.luau?" → graph-scope + issue-craft
 
+## MCP Server
+
+ACF also ships an **MCP server** (`mcp-server/`) that exposes the same
+pipeline as tools to **any MCP-compatible agent** — including agents that
+don't support the `SKILL.md` skill format, such as GitHub Copilot, Aider,
+Continue, and Zed.
+
+| Tool | Phase | What it does |
+|------|-------|--------------|
+| `acf_graph_scope` | 0 | Dependency graph + blast radius |
+| `acf_context_load` | 1 | Compressed project context snapshot |
+| `acf_stack_audit` | 2 | Orphan PRs, stale issues, close gaps |
+| `acf_issue_craft` | 3 | Craft a contextualized issue (optionally create) |
+| `acf_pr_context` | 4 | Build a PR body with issue context (optionally create) |
+| `acf_compact` | 7 | Kimi-inspired context compaction |
+| `acf_caveman` | 8 | Extreme compression <500 tokens |
+
+The server uses **stdio transport** (JSON-RPC 2.0), has **zero Python
+dependencies** (standard library only), and uses the `gh` CLI for GitHub
+operations.
+
+```bash
+cd mcp-server
+pip install -e .
+acf-mcp   # started by your MCP client, not run manually
+```
+
+Claude Desktop / Continue config example:
+
+```json
+{ "mcpServers": { "acf": { "command": "acf-mcp" } } }
+```
+
+See [`mcp-server/README.md`](mcp-server/README.md) for full installation,
+configuration, and usage instructions.
+
 ## Origin
 
 ACF was built from a conversation between `lil. vector` and `D4MAG3`

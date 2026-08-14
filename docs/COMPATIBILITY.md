@@ -30,6 +30,44 @@ The following agents are explicitly supported:
 
 ---
 
+## MCP-Compatible Agents
+
+For agents that **do not** support the `SKILL.md` skill format, ACF ships an
+[MCP server](../mcp-server/) that exposes the same pipeline as standard MCP
+tools over stdio (JSON-RPC 2.0). Any agent that speaks the Model Context
+Protocol can consume ACF this way — no skill loader required.
+
+| Agent | MCP support | ACF via MCP |
+|-------|-------------|-------------|
+| Claude Desktop / Claude Code | Yes (native) | `acf-mcp` in `mcpServers` config |
+| Continue | Yes | `acf-mcp` in Continue's MCP config |
+| Zed | Yes | `acf-mcp` in Zed's MCP settings |
+| GitHub Copilot (Copilot Chat) | Yes (MCP support added 2025) | `acf-mcp` in Copilot MCP config |
+| Aider | Yes (via MCP) | `acf-mcp` in Aider's MCP config |
+| Cursor | Yes (also supports skills) | `acf-mcp` as an alternative to skills |
+| Codex CLI | Yes (also supports skills) | `acf-mcp` as an alternative to skills |
+| OpenCode | Yes (also supports skills) | `acf-mcp` as an alternative to skills |
+| Devin | Yes (also supports skills) | `acf-mcp` as an alternative to skills |
+
+The MCP server has **zero Python dependencies** (standard library only) and
+uses the `gh` CLI for GitHub operations. See
+[`mcp-server/README.md`](../mcp-server/README.md) for installation and
+configuration.
+
+### MCP tools exposed
+
+| Tool | ACF phase |
+|------|-----------|
+| `acf_graph_scope` | 0 — dependency graph + blast radius |
+| `acf_context_load` | 1 — compressed context snapshot |
+| `acf_stack_audit` | 2 — orphan PRs, stale issues, close gaps |
+| `acf_issue_craft` | 3 — craft a contextualized issue |
+| `acf_pr_context` | 4 — build a PR body with issue context |
+| `acf_compact` | 7 — Kimi-inspired context compaction |
+| `acf_caveman` | 8 — extreme compression (<500 tokens) |
+
+---
+
 ## The Agent Skills Specification (agentskills.io)
 
 The [Agent Skills specification](https://agentskills.io) defines a portable
