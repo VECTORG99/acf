@@ -47,7 +47,8 @@
 │  ┌──────────────────────▼───────────────────────────────────────┐   │
 │  │ PHASE 7: COMPACTION (auto, if snapshot > ~2000 tokens)       │   │
 │  │                                                               │   │
-│  │  Tail-preservation: keep recent phase verbatim               │   │
+│  │  Head+tail preservation: keep original request + recent      │   │
+│  │    phase verbatim, compact the middle                         │   │
 │  │  Priority-based: preserve task state, errors, test cmds      │   │
 │  │  XML-tagged output: <current_focus> <stack> <tests> <ci>     │   │
 │  │  First-person handoff: progress file as agent's own notes    │   │

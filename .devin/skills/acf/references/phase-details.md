@@ -179,8 +179,9 @@ gh pr create --title "..." --body "..." --base main
 ~8000 chars). Can trigger at any point after context-load.
 
 **Techniques** (adapted from Kimi CLI):
-- **Tail-preservation**: keep the most recent phase output verbatim, compact
-  older outputs into a summary
+- **Head+tail preservation**: keep the original request (head, max 500
+  tokens) and the most recent phase output (tail, max 1000 tokens) verbatim;
+  compact the middle with an elision marker (adapted from Kimi Code PR #1313)
 - **Priority-based compression**: preserve current task state, errors, test
   commands, CI check names; compress architecture and conventions
 - **XML-tagged output**: `<current_focus>`, `<stack>`, `<tests>`, `<ci>`,

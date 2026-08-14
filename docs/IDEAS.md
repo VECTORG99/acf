@@ -31,9 +31,11 @@ issue-craft and produces the snapshot that issue-craft consumes.
 > "yo creo que reduciria alucinaciones y pasarian mas rapidos los checks, pero un
 > agente es un monton, yo creo que un skill es suficiente"
 
-**Implementation**: ACF is a single orchestrator skill with 6 sub-skills.
-No separate agent process. It runs within the existing agent session (Devin,
-OpenCode, Claude Code, etc.).
+**Implementation**: ACF is a single orchestrator skill with 9 sub-skills
+(context-load, stack-audit, issue-craft, pr-context, frontend-preview,
+label-metadata, compaction, caveman, graph-scope). No separate agent
+process. It runs within the existing agent session (Devin, OpenCode,
+Claude Code, etc.).
 
 ### Idea 4: Stack audit (open PRs, unclosed issues)
 
@@ -133,7 +135,9 @@ event. This makes it portable across editors.
 **Implementation**: Phase 7 (compaction) adapts Kimi CLI's open-source
 compaction system ([MoonshotAI/kimi-cli](https://github.com/MoonshotAI/kimi-cli)).
 Four key techniques are borrowed:
-1. **Tail-preservation** — keep recent phase output verbatim, compact older
+1. **Head+tail preservation** — keep the original request (head, max 500
+   tokens) and the most recent phase output (tail, max 1000 tokens) verbatim;
+   compact the middle (adapted from Kimi Code PR #1313)
 2. **Priority-based compression** — preserve task state, errors, test commands,
    CI checks; compress architecture and conventions
 3. **XML-tagged output** — `<current_focus>`, `<stack>`, `<tests>`, `<ci>`,

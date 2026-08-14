@@ -9,7 +9,7 @@ window size.
 | Tier | Phase | Target tokens | Technique | Token savings |
 |------|-------|--------------|-----------|---------------|
 | Full | 0-6 | ~2000 | Paths, labels, counts, scoped subgraph | ~70% vs traditional |
-| Compacted | 7 | ~800 | Tail-preservation, priority-based, XML-tagged, first-person handoff | ~88% vs traditional |
+| Compacted | 7 | ~800 | Head+tail preservation, priority-based, XML-tagged, first-person handoff | ~88% vs traditional |
 | Caveman | 8 | <500 | No prose, symbols over words, bare minimum | ~93% vs traditional |
 | Bare caveman | 8 (last resort) | ~100 | Only NOW + NEXT + TESTS + CI | ~97% vs traditional |
 
@@ -30,7 +30,9 @@ Code, Cursor, Devin, etc. with 100K+ context windows).
 Use when the accumulated context exceeds ~75% of the context window,
 or ~2000 tokens / ~8000 chars. Triggers automatically.
 
-- Tail-preservation: keep the most recent phase output verbatim
+- Head+tail preservation: keep the original request (head, max 500 tokens)
+  and the most recent phase output (tail, max 1000 tokens) verbatim; compact
+  the middle with an elision marker (adapted from Kimi Code PR #1313)
 - Priority-based compression: preserve task state, errors, test
   commands, CI checks; compress architecture and conventions
 - XML-tagged output: `<current_focus>`, `<stack>`, `<tests>`, `<ci>`,

@@ -103,7 +103,9 @@ ACF has three compression tiers:
 
 ### Compaction-specific (phase 7)
 
-- **Tail-preservation**: keep recent phase output verbatim, compact older
+- **Head+tail preservation**: keep the original request (head, max 500
+  tokens) and the most recent phase output (tail, max 1000 tokens)
+  verbatim; compact the middle
 - **Priority-based**: preserve task state, errors, test commands, CI checks
 - **XML-tagged output**: `<current_focus>`, `<stack>`, `<tests>`, `<ci>`
 - **First-person handoff**: progress file reads as agent's own working notes

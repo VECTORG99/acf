@@ -235,9 +235,9 @@ Bare caveman (~100 tokens)
 
 Kimi CLI's compaction system is open-source, well-documented, and battle-tested
 in production. Adapting it gives ACF a solid foundation without reinventing the
-wheel. The four key techniques (tail-preservation, priority-based compression,
-XML-tagged output, first-person handoff) are directly applicable to the SDLC
-context that ACF manages.
+wheel. The four key techniques (head+tail preservation, priority-based
+compression, XML-tagged output, first-person handoff) are directly applicable
+to the SDLC context that ACF manages.
 
 ### Why a separate caveman mode instead of more aggressive compaction?
 

@@ -10,6 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Head+tail preservation in compaction (phase 7) — adapted from Kimi Code PR #1313
 - Framework-specific conventions extraction in context-load (phase 1)
+- Multi-agent compatibility tester (`scripts/test-compatibility.sh`) —
+  installs ACF into a temp project for each of the 6 supported agents and
+  verifies all 10 SKILL.md files are present, parseable, and version-aligned
+  (31 automated checks; "triggers correctly" remains manual)
+- Compatibility test matrix in `docs/COMPATIBILITY.md` tracking the
+  skill-discovery (automated) and trigger-behavior (manual) dimensions
+- Automated behavior test harness (`tests/run-all.sh` + 8 suite scripts) —
+  95 structural tests validating each sub-skill's documented output schema
+  against the canonical templates and label taxonomy
+- Sample fixture project under `tests/fixtures/sample-project/` for the
+  behavior harness
+- Behavior harness wired into the `test-suite` CI workflow
+
+### Changed
+- Test suite grew from 38 → 164 tests (69 script + 95 behavior)
+- ROADMAP maturity and distance-to-v1.0 updated for the new test coverage
 
 ## [0.3.0] - 2026-08-04
 

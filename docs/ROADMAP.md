@@ -84,7 +84,7 @@ What we need (the remaining 35%):
 - [ ] Adopt ACF in 2+ external projects (different stacks)
 - [ ] Collect metrics: token usage, CI pass rate, time-to-PR, alucination rate
 - [ ] Iterate on skill content based on real usage
-- [ ] Add head+tail preservation (from Kimi Code PR #1313)
+- [x] Add head+tail preservation (from Kimi Code PR #1313) — done in v0.3.0
 - [ ] Add compaction metrics tracking
 - [ ] Frontend-preview: test with real Playwright on a React/Vue project
 
@@ -184,7 +184,7 @@ What we need (the remaining 35%):
 | Risk | Likelihood | Impact | Mitigation |
 |------|-----------|--------|------------|
 | Skills don't trigger correctly on some agents | Medium | High | Test on each agent, fix description keywords |
-| Compaction loses critical context | Medium | High | Benchmark, add head+tail preservation |
+| Compaction loses critical context | Medium | High | Benchmark; head+tail preservation added (v0.3.0) |
 | Caveman too aggressive, issues missing context | Low | Medium | Document what caveman loses, make it opt-in |
 | Agent Skills spec changes | Low | Medium | Follow agentskills.io, update when spec updates |
 | Kimi CLI compaction evolves, ACF falls behind | Low | Low | ACF adapts techniques, doesn't depend on Kimi code |

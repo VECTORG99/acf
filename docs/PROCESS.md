@@ -111,7 +111,9 @@ Created `skills/07-compaction/SKILL.md` (source of truth) and
 `.devin/skills/07-compaction/SKILL.md` (Devin mirror).
 
 Four key techniques adapted from Kimi:
-1. **Tail-preservation**: keep recent phase output verbatim, compact older
+1. **Head+tail preservation**: keep the original request (head, max 500
+   tokens) and the most recent phase output (tail, max 1000 tokens) verbatim,
+   compact the middle (adapted from Kimi Code PR #1313)
 2. **Priority-based compression**: preserve task state, errors, test commands,
    CI checks; compress architecture and conventions
 3. **XML-tagged output**: `<current_focus>`, `<stack>`, `<tests>`, `<ci>`,

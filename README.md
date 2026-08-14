@@ -33,8 +33,8 @@ A compressed snapshot of the relevant scope is built, then compressed
 again to fit the model's context window.
 
 - **Full**: ~21K tokens (all skills concatenated, baseline)
-- **Compacted** (phase 7): ~284 tokens — **98% savings** (tail-preservation,
-  priority-based, XML-tagged, first-person handoff)
+- **Compacted** (phase 7): ~284 tokens — **98% savings** (head+tail
+  preservation, priority-based, XML-tagged, first-person handoff)
 - **Caveman** (phase 8): ~64 tokens — **99% savings** (no prose, symbols
   over words, bare minimum)
 - **Bare caveman**: ~26 tokens — **99% savings** (only NOW + NEXT + TESTS + CI)
@@ -121,7 +121,7 @@ Two compression modes, measured by the benchmark suite:
 | Mode | Phase | Tokens | Savings | Technique |
 |------|-------|--------|---------|-----------|
 | Full | 1-6 | ~21,000 | baseline | Paths, labels, counts |
-| Compacted | 7 | ~284 | 98% | Tail-preservation, priority-based, XML-tagged, first-person handoff |
+| Compacted | 7 | ~284 | 98% | Head+tail preservation, priority-based, XML-tagged, first-person handoff |
 | Caveman | 8 | ~64 | 99% | No prose, symbols over words, bare minimum |
 | Bare caveman | 8 (last resort) | ~26 | 99% | Only NOW + NEXT + TESTS + CI |
 
