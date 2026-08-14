@@ -47,6 +47,30 @@ The graph is rebuilt when:
 - The user asks to "rebuild the graph"
 - Files have been added/removed since the last build (check with `git status`)
 
+### Cache Invalidation
+
+To avoid rebuilding the graph on every run, graph-scope caches the graph and
+rebuilds only when the project has changed:
+
+1. **Compute a content hash** after each build — hash file mtimes and file
+   count:
+   ```bash
+   # Hash: file count + sum of mtimes for all source files
+   find . -type f \( -name "*.luau" -o -name "*.lua" -o -name "*.py" \
+     -o -name "*.ts" -o -name "*.js" -o -name "*.go" -o -name "*.rs" \) \
+     -not -path './.git/*' -not -path './node_modules/*' \
+     -exec stat -c '%Y' {} \; | sort | sha256sum
+   ```
+2. **Store the hash** in `.slim/acf/graph.json` under a `"content_hash"` field.
+3. **On next run**, recompute the hash and compare:
+   - If hashes match → reuse the cached graph (skip rebuild)
+   - If hashes differ → rebuild the graph and update the hash
+4. **When to rebuild** (hash changes):
+   - Files added or removed (file count changes)
+   - Files modified (mtime changes)
+   - User explicitly requests "rebuild the graph"
+   - `.slim/acf/graph.json` is missing or corrupted
+
 ## Build Phase: Constructing the Graph
 
 ### Step 1: Detect language(s)
@@ -114,8 +138,10 @@ Write to `.slim/acf/graph.json`:
   "project": "project-name",
   "languages": ["luau"],
   "built_at": "2026-08-04T12:00:00Z",
+  "content_hash": "a1b2c3d4...",
   "node_count": 53,
   "edge_count": 127,
+  "cycles": ["src/server/Services/A.luau ↔ src/server/Services/B.luau"],
   "nodes": {
     "src/shared/Constants.luau": {
       "imports": [],
@@ -160,6 +186,46 @@ Write to `.slim/acf/graph.md`:
 - Layer 1 (imports Layer 0): Services, SignalRefs
 - Layer 2 (imports Layer 1): Controllers
 ```
+
+## Circular Dependency Handling
+
+During graph build, detect circular dependencies (import cycles):
+
+### Detection
+
+After building the adjacency list, run a cycle detection pass (DFS with a
+visited stack). For each node, traverse its `imports` edges recursively. If a
+node is revisited on the current DFS path, a cycle exists.
+
+```
+A → B → C → A  (cycle detected)
+```
+
+### Reporting
+
+- Report cycles as **warnings**, not errors — do not crash the graph build
+- Record detected cycles in `graph.json` under a `"cycles"` field (list of
+  cycle descriptions)
+- Record cycles in `graph.md` under a `## Circular Dependencies` section:
+  ```markdown
+  ## Circular Dependencies (warnings)
+  - src/server/Services/A.luau ↔ src/server/Services/B.luau (mutual import)
+  - src/client/Controllers/X.luau → Y.luau → Z.luau → X.luau (3-node cycle)
+  ```
+
+### Blast-radius traversal
+
+When computing the forward (blast radius) traversal, **skip cyclic edges** to
+prevent infinite loops:
+
+- Maintain a `visited` set during traversal
+- If a node is already in `visited`, skip it (do not recurse further)
+- Note in the scoped directive if cycles were encountered and skipped:
+  ```
+  Cycles skipped in blast-radius: A↔B (mutual import)
+  ```
+
+This ensures the blast-radius computation always terminates, even with cycles.
 
 ## Query Phase: Scoping a Change
 
@@ -324,3 +390,95 @@ After graph-scope runs, the progress file contains:
 - The test files in scope
 - The scope mode used
 - The reduction percentage (files scoped vs total)
+
+## Empty State Handling
+
+- **Project has <5 files**: graph-scope is not useful for tiny projects. Skip
+  graph-scope entirely and use `full` mode for context-load. Report "Project
+  has [N] files — too small for graph-scope. Using full context-load."
+- **Project has no source files** (only docs/config): report "No source files
+  detected — graph-scope skipped. Context-load will read MDs only."
+- **No imports detected** (all files are isolated): build the graph with all
+  nodes as isolated. Report "No import relationships found — all files are
+  isolated. Blast radius is limited to the changed file only."
+- **`.slim/acf/` directory doesn't exist**: create it before writing graph
+  files. This is expected on first run.
+
+## Error Handling
+
+- **`gh` CLI not installed**: graph-scope does not require `gh` — it uses
+  `grep`, `find`, and `stat` only. Proceed normally.
+- **`gh` not authenticated**: not applicable to graph-scope. Proceed normally.
+- **GitHub API rate limits**: not applicable to graph-scope. Proceed normally.
+- **Required files/directories don't exist**: see Empty State Handling above.
+  If `.slim/acf/` doesn't exist, create it. If no source files are found,
+  skip graph-scope.
+- **Commands fail**: if `grep` or `find` fails (permissions, binary files),
+  skip the affected files and note them: "[file]: scan error — skipped." Do
+  not abort the graph build. If `graph.json` is corrupted, delete it and
+  rebuild from scratch.
+
+## Example
+
+### graph.json (excerpt)
+
+```json
+{
+  "version": 1,
+  "project": "flashlight-game",
+  "languages": ["luau"],
+  "built_at": "2026-08-04T12:00:00Z",
+  "content_hash": "a1b2c3d4e5f6...",
+  "node_count": 53,
+  "edge_count": 127,
+  "cycles": [],
+  "nodes": {
+    "src/shared/Constants.luau": {
+      "imports": [],
+      "imported_by": [
+        "src/server/Services/CycleManager.luau",
+        "src/server/Services/EconomyService.luau",
+        "src/client/Controllers/ToolController.luau"
+      ]
+    },
+    "src/server/Services/EntityController.luau": {
+      "imports": [
+        "src/shared/Constants.luau",
+        "src/shared/Types.luau",
+        "src/shared/SignalRefs.luau"
+      ],
+      "imported_by": [
+        "src/server/Services/CycleManager.luau",
+        "src/client/Controllers/EntityController.luau"
+      ]
+    }
+  }
+}
+```
+
+### graph.md (excerpt)
+
+```markdown
+# Dependency Graph
+
+## Stats
+- Nodes: 53
+- Edges: 127
+- Languages: luau
+- Built: 2026-08-04
+- Cycles: none
+
+## Hub nodes (most depended-on, top 10)
+1. src/shared/Constants.luau (26 dependents)
+2. src/shared/Types.luau (22 dependents)
+3. src/shared/Utils.luau (18 dependents)
+
+## Leaf nodes (no dependents — safe to change without blast radius)
+- src/client/Controllers/UIController.luau
+- src/client/Controllers/ToolController.luau
+
+## Layers (by dependency depth)
+- Layer 0 (no imports): Constants, Types, Utils
+- Layer 1 (imports Layer 0): Services, SignalRefs
+- Layer 2 (imports Layer 1): Controllers
+```

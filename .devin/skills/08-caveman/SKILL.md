@@ -169,3 +169,63 @@ Use compaction (phase 7) instead.
 - Inspired by Kimi CLI's compaction system ([MoonshotAI/kimi-cli](https://github.com/MoonshotAI/kimi-cli))
 - Caveman takes Kimi's compression rules to their logical extreme
 - The "bare caveman" last-resort format is original to ACF
+
+## Error Handling
+
+- **`gh` CLI not installed**: caveman operates on the progress file, not
+  GitHub. It does not require `gh`. Proceed normally.
+- **`gh` not authenticated**: not applicable to caveman. Proceed normally.
+- **GitHub API rate limits**: not applicable to caveman. Proceed normally.
+- **Progress file doesn't exist**: if `.slim/acf/<slug>.md` is missing, report
+  "Progress file not found — nothing to compress. Run context-load first." Do
+  not create an empty caveman file.
+- **Commands fail**: if the progress file cannot be read (permissions,
+  encoding), report the error and skip caveman compression. Do not destroy the
+  original file.
+
+## Example
+
+Filled-in caveman snapshot for the sample Luau game project:
+
+```
+ACF@flashlight-game | branch:fix/flashlight-fireserver | issues:7 | PRs:2
+
+STACK
+orphan:1 | stale:1 | gaps:[38→29] | escaped:[51] | lib:1
+
+TESTS
+lune run scripts/test_core.luau → 26pass
+cov:none
+
+CI
+test(lune)@ci.yml
+type-check(luau-analyze)@ci.yml
+
+ARCH
+stack:Luau,Knit,Lune
+dirs:src/ scripts/ docs/
+arch:docs/ARCHITECTURE.md
+
+LABELS
+type:bug|enhancement|docs|refactor|chore|test|security
+pri:P0|P1|P2|P3
+area:backend|frontend|ci|docs|security|devops
+
+CONV
+commit:conventional
+branch:fix/|feature/|docs/
+
+NOW
+fix: flashlight :Fire()→:FireServer()
+NEXT
+gh issue create /tmp/issue-body.md
+```
+
+And the bare caveman last-resort (~100 tokens):
+
+```
+NOW:fix: flashlight :Fire()→:FireServer()
+NEXT:gh issue create /tmp/issue-body.md
+TEST:lune run scripts/test_core.luau → 26pass
+CI:test(lune)@ci.yml
+```

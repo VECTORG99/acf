@@ -42,7 +42,7 @@ if obsolete."
 ### 3. Merged PR, Issue Still Open
 
 ```bash
-gh pr list --state merged --json number,title,body --limit 20
+gh pr list --state merged --json number,title,body --limit 100
 ```
 
 For each merged PR with `Closes #N`, verify issue #N is closed. If open →
@@ -61,7 +61,7 @@ confirmation, and never batch-close multiple issues in one pass.
 ### 4. Closed Issue, No Merged PR
 
 ```bash
-gh issue list --state closed --json number,title,body --limit 20
+gh issue list --state closed --json number,title,body --limit 100
 ```
 
 For each closed issue, check if there's a merged PR referencing it. If not →
@@ -111,3 +111,75 @@ Write findings to the progress file:
 ## Parallel Execution
 
 Stack-audit can run in parallel with context-load. Both feed into issue-craft.
+
+## Pagination
+
+The default `--limit` is set to 100 (not 20) to cover most repos in a single
+call. For very large repos with more than 100 open/merged items:
+
+- Use `--limit 200` or higher if the API allows it
+- Make multiple paginated calls with `--limit 100` and track the last seen
+  number to avoid duplicates
+- For targeted queries, use `gh search prs` / `gh search issues` with search
+  terms instead of listing everything:
+  ```bash
+  gh search prs --state open --review-requested @me
+  gh search issues --state open --label "ready-to-implement"
+  ```
+- Document in the findings if pagination was used and whether all pages were
+  consumed
+
+## Empty State Handling
+
+- **No open issues**: report `Open issues: 0` and note "No open issues —
+  stack is clean or tracker is unused." Proceed to PR checks.
+- **No open PRs**: report `Open PRs: 0` and note "No open PRs." Proceed to
+  issue checks.
+- **No issues AND no PRs**: report "Empty stack — no issues or PRs found.
+  Repo may be new or `gh` may lack access." Suggest verifying `gh auth status`.
+- **No merged PRs**: skip check 3 (close gaps). Note "No merged PRs — close
+  gap check skipped."
+- **No closed issues**: skip check 4 (escaped issues). Note "No closed issues
+  — escaped issue check skipped."
+
+## Error Handling
+
+- **`gh` CLI not installed**: stack-audit cannot run without `gh`. Report
+  "gh CLI not found — stack-audit skipped. Install: https://cli.github.com/"
+  and continue with context-load only.
+- **`gh` not authenticated**: run `gh auth status` to confirm. If not authed,
+  report "gh not authenticated — run `gh auth login` and retry." Do not
+  attempt to authenticate automatically.
+- **GitHub API rate limits**: if a `gh` command returns a rate limit error,
+  stop and report "GitHub API rate limited — retry after [reset time]. Partial
+  findings may be incomplete." Note which checks completed and which were
+  skipped.
+- **Required files/directories don't exist**: stack-audit operates on GitHub
+  data, not local files. If the repo has no `.github/` directory, that's
+  expected — templates are checked by context-load, not stack-audit.
+- **Commands fail**: if a `gh` command fails (network error, permission
+  denied), record the error in findings as `[check name]: failed — [error
+  message]` and continue with the next check. Do not abort the entire audit.
+
+## Example
+
+Filled-in findings for a sample project:
+
+```markdown
+## Stack-Audit Findings
+
+### Orphan PRs
+- PR #42 "feat: add leaderboard UI" — no issue reference
+
+### Stale Issues
+- Issue #17 "fix: flashlight uses :Fire() instead of :FireServer()" — no open PR
+
+### Close Gaps
+- PR #38 merged but issue #29 still open — awaiting user confirmation
+
+### Escaped Issues
+- Issue #51 closed but no merged PR — may need follow-up
+
+### Library Opportunities
+- Roact could simplify issue #17 (UI state management) — create enhancement issue
+```

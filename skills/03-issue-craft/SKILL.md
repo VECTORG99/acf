@@ -4,7 +4,7 @@ description: >-
   Phase 3 of ACF. Crafts a context-rich GitHub issue with structured
   labels, acceptance criteria referencing test commands and CI checks, and
   compressed body. Use when ACF delegates issue creation, or when the
-  user asks to "create an issue", "armar un issue", or "write a contextualized
+  user asks to "create an issue", "craft an issue", or "write a contextualized
   issue".
 metadata:
   version: "0.3.0"
@@ -36,6 +36,20 @@ Types: `feat`, `fix`, `docs`, `refactor`, `chore`, `test`, `security`
 - **Area label**: `area:backend` | `area:frontend` | `area:ci` | `area:docs` | `area:security` | `area:devops`
 - **Status label**: `ready-to-implement` (if ready for autonomous work) | `needs-human` (if it requires a human decision) | `blocked` (if blocked by a dependency)
 - **Enhancement label** (if applicable): `library-review` (separate lib issue) | `batch-delivery` (>2 AC, needs decomposition)
+
+### Type → Label Mapping
+
+The issue title prefix maps to a type label:
+
+| Title prefix | Type label | Description |
+|--------------|------------|-------------|
+| `feat:` | `enhancement` | New feature or improvement |
+| `fix:` | `bug` | Bug fix |
+| `docs:` | `documentation` | Documentation change |
+| `refactor:` | `refactor` | Code reorganization, no behavior change |
+| `chore:` | `chore` | Build, CI, deps, tooling |
+| `test:` | `test` | Test additions or infrastructure |
+| `security:` | `security` | Security fix or hardening |
 
 ### Body (compressed)
 
@@ -72,8 +86,8 @@ Simple | Medium | Complex
 
 1. **Specific** — name the file, function, or behavior exactly
 2. **Verifiable** — can be confirmed with a test or manual step
-3. **Binario** — se cumple o no, sin ambigüedad
-4. **Contextualizado** — reference the project's architecture (services,
+3. **Binary** — pass or fail, no ambiguity
+4. **Contextualized** — reference the project's architecture (services,
    controllers, signals, constants — whatever the stack uses)
 5. **Max 2 AC for autonomous issues** — more than 2 = decompose or add
    `batch-delivery` label
@@ -133,6 +147,25 @@ If stack-audit found a library opportunity:
    ```
 3. Reference from main issue: `Related: #NN (library review)`
 
+## Label Validation
+
+Before creating an issue, validate that the required labels exist in the repo:
+
+1. **Check existing labels**:
+   ```bash
+   gh label list --limit 100
+   ```
+2. **If a required label is missing**, create it first (see
+   `skills/06-label-metadata/SKILL.md` for the full setup commands). Do not
+   create an issue with missing labels — `gh issue create` will fail.
+3. **Validate label assignment**: every crafted issue MUST have at minimum:
+   - 1 **type** label (bug, enhancement, documentation, refactor, chore, test, security)
+   - 1 **priority** label (priority:P0–P3)
+   - 1 **area** label (area:backend, area:frontend, area:ci, area:docs, area:security, area:devops)
+   
+   If any of these three categories is missing, add `needs-metadata` label and
+   flag the issue for review.
+
 ## Launch
 
 ```bash
@@ -146,3 +179,53 @@ gh issue create \
 ```
 
 Record the issue number in the progress file.
+
+## Error Handling
+
+- **`gh` CLI not installed**: issue-craft cannot create issues without `gh`.
+  Report "gh CLI not found — issue body saved to /tmp/issue-body.md. Install
+  gh to create: https://cli.github.com/" and save the draft for manual creation.
+- **`gh` not authenticated**: run `gh auth status`. If not authed, report
+  "gh not authenticated — run `gh auth login` and retry." Save the draft.
+- **GitHub API rate limits**: if `gh issue create` fails with a rate limit
+  error, save the draft and report "Rate limited — retry after [reset time].
+  Issue body at /tmp/issue-body.md."
+- **Labels don't exist**: see Label Validation above. Create missing labels
+  before retrying `gh issue create`.
+- **Commands fail**: if `gh issue create` fails for any other reason (network,
+  permissions), save the draft and report the error. Do not lose the crafted
+  issue body.
+
+## Example
+
+Complete crafted issue for a bug fix:
+
+```markdown
+Title: fix: flashlight uses :Fire() instead of :FireServer()
+
+Labels: bug, priority:P0, area:backend, ready-to-implement
+
+## Summary
+The flashlight tool calls `:Fire()` on the client, which does not replicate
+to the server. It should use `:FireServer()` so the server authorizes the
+action.
+
+## Context
+- Architecture: docs/ARCHITECTURE.md §Tools
+- Related: #12 (orphan PR with same fix attempt)
+
+## Affected Files (best guess)
+- src/client/Controllers/ToolController.luau
+- src/server/Services/ToolService.luau
+
+## Acceptance Criteria
+- [ ] `ToolController:activateTool()` calls `:FireServer()` instead of `:Fire()`
+- [ ] Regression test added in `scripts/test_tools.luau`
+- [ ] 26 tests pass — `lune run scripts/test_core.luau`
+
+## Validation
+`lune run scripts/test_core.luau`
+
+## Complexity
+Simple — 1 file, <20 lines, obvious fix
+```

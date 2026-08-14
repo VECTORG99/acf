@@ -3,7 +3,7 @@ name: pr-context
 description: >-
   Phase 4 of ACF. Builds a PR body that carries the issue's acceptance
   criteria, test commands, CI check names, and scope lock. Use when ACF
-  delegates PR creation, or when the user asks to "open a PR", "lanzar un PR",
+  delegates PR creation, or when the user asks to "open a PR",
   or "create a pull request with context".
 metadata:
   version: "0.3.0"
@@ -66,6 +66,25 @@ Closes #N
 5. **Scope lock is explicit** — checkbox confirming no out-of-scope changes
 6. **Unverified AC stay unchecked** — don't lie about verification status
 
+## Base Branch Detection
+
+Do not assume the base branch is `main`. Detect it automatically:
+
+1. **Primary method** — read the remote HEAD symbolic ref:
+   ```bash
+   git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null \
+     | sed 's@^refs/remotes/origin/@@'
+   ```
+2. **Fallback** — query the repo's default branch via `gh`:
+   ```bash
+   gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name'
+   ```
+3. **Last resort** — if both fail, default to `main` but warn the user:
+   "Could not detect base branch — assuming `main`. Verify with `git branch -r`."
+
+Use the detected base branch in `--base` for `gh pr create` and in the
+pre-launch checklist.
+
 ## Pre-Launch Checklist
 
 Before `gh pr create`:
@@ -76,16 +95,21 @@ Before `gh pr create`:
 - [ ] PR body has `Closes #N`
 - [ ] AC checkboxes match actual verification status
 - [ ] CI check names match workflow job names
-- [ ] Branch is based on `main` (or the project's base branch)
+- [ ] Branch is based on the detected base branch (see Base Branch Detection)
 - [ ] Branch naming follows convention (`feature/`, `fix/`, etc.)
 
 ## Launch
 
 ```bash
+# Detect base branch (do not assume "main")
+BASE=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null \
+  | sed 's@^refs/remotes/origin/@@' || \
+  gh repo view --json defaultBranchRef --jq '.defaultBranchRef.name')
+
 gh pr create \
   --title "fix: flashlight uses :FireServer() instead of :Fire()" \
   --body-file /tmp/pr-body.md \
-  --base main \
+  --base "$BASE" \
   --head fix/flashlight-fireserver
 ```
 
@@ -97,3 +121,53 @@ Record the PR number in the progress file.
 - If frontend-preview was used, attach the screenshot to the PR
 - Monitor for `scc-failing-checks` or equivalent labels (if the project uses
   autonomous SDLC labels)
+
+## Error Handling
+
+- **`gh` CLI not installed**: pr-context cannot create PRs without `gh`.
+  Report "gh CLI not found — PR body saved to /tmp/pr-body.md. Install gh
+  to create: https://cli.github.com/" and save the draft.
+- **`gh` not authenticated**: run `gh auth status`. If not authed, report
+  "gh not authenticated — run `gh auth login` and retry." Save the draft.
+- **GitHub API rate limits**: if `gh pr create` fails with a rate limit
+  error, save the draft and report "Rate limited — retry after [reset time].
+  PR body at /tmp/pr-body.md."
+- **Base branch detection fails**: see Base Branch Detection — fall back to
+  `main` with a warning. Do not silently assume `main`.
+- **Commands fail**: if `gh pr create` fails (network, permissions, branch
+  push failure), save the draft and report the error. Do not lose the PR body.
+
+## Example
+
+Complete PR body for a bug fix:
+
+```markdown
+## Summary
+Fixed the flashlight tool to use `:FireServer()` instead of `:Fire()` so the
+server authorizes the action before it replicates.
+
+## Closes
+Closes #17
+
+## Scope Lock
+- [x] This PR stays within the issue scope
+- [ ] Out-of-scope changes: none
+
+## Changes
+- `src/client/Controllers/ToolController.luau` — changed `:Fire()` to `:FireServer()`
+- `scripts/test_tools.luau` — added regression test for server authorization
+
+## Verification
+- [x] `lune run scripts/test_core.luau` — 26 tests pass
+- [x] `selene src/` — no new lint warnings
+- [x] `luau-analyze src/` — no new type errors
+
+## CI Checks Expected
+- [ ] `test (lune)` (from workflow: `.github/workflows/ci.yml`)
+- [ ] `type-check (luau-analyze)` (from workflow: `.github/workflows/ci.yml`)
+
+## Acceptance Criteria
+- [x] `ToolController:activateTool()` calls `:FireServer()` instead of `:Fire()`
+- [x] Regression test added in `scripts/test_tools.luau`
+- [x] 26 tests pass — `lune run scripts/test_core.luau`
+```

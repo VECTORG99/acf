@@ -108,3 +108,78 @@ The snapshot is consumed by:
 - **stack-audit** (phase 2) — uses test commands and CI check names
 - **issue-craft** (phase 3) — uses AC patterns, templates, conventions
 - **pr-context** (phase 4) — uses test commands, CI check names, PR template
+
+## Empty State Handling
+
+If key project files are missing, the snapshot still builds — record `"none"`
+or `"not found"` for the missing section instead of skipping it:
+
+- **No `ARCHITECTURE.md`** — set `Architecture doc: none`. Infer the stack from
+  `package.json`, `Cargo.toml`, `go.mod`, or file extensions. Note in the
+  snapshot: "Architecture doc missing — stack inferred from manifest files."
+- **No `.github/workflows/`** — set `CI Checks: none`. Note: "No CI workflows
+  detected — AC should reference local test commands only."
+- **No `.github/ISSUE_TEMPLATE/`** — set `Issue templates: none`. Use the
+  default issue structure from issue-craft (this skill's body template).
+- **No `.github/PULL_REQUEST_TEMPLATE/`** — set `PR template: none`. Use the
+  default PR body structure from pr-context.
+- **No `README.md`** — set `Stack: inferred from file extensions`. Note: "No
+  README — stack inferred from source files."
+- **No `AGENTS.md`** — skip conventions extraction, set `Conventions: none`.
+
+The snapshot is always produced, even for a bare repo with only source files.
+
+## Error Handling
+
+- **`gh` CLI not installed**: context-load does not require `gh` — it reads
+  files from the local filesystem. If `gh` is needed for issue/PR counts, note
+  "gh not available — counts deferred to stack-audit" and proceed.
+- **`gh` not authenticated**: same as above — context-load works without `gh`.
+  Stack-audit will handle auth errors.
+- **GitHub API rate limits**: not applicable to context-load (no API calls).
+  If `gh` is used for supplementary data and rate-limited, skip that data and
+  note it in the snapshot.
+- **Required files/directories don't exist**: see Empty State Handling above.
+  Missing files are expected — record `"none"` and continue.
+- **Commands fail**: if a file read fails (permissions, encoding), skip the
+  file and note it: `"[file]: read error — skipped"`. Do not abort the snapshot.
+
+## Example
+
+Filled-in snapshot for a sample Luau game project:
+
+```markdown
+## Context Snapshot
+
+### Architecture
+- Stack: Luau, Knit, Lune build tool
+- Key dirs: src/server/, src/client/, src/shared/, scripts/, docs/
+- Architecture doc: docs/ARCHITECTURE.md
+
+### Challenge
+- Current branch: fix/flashlight-fireserver
+- Open issues: 7 (from stack-audit)
+- Open PRs: 2 (from stack-audit)
+
+### Templates
+- Issue templates: bug-report.yml (auto-labels: bug, area:backend), feature-request.yml (auto-labels: enhancement)
+- PR template: .github/PULL_REQUEST_TEMPLATE.md (required: Summary, Closes, AC)
+
+### Tests
+- Test commands: lune run scripts/test_core.luau
+- Test count: 26 tests across 3 suites
+- Coverage tool: none
+
+### CI Checks
+- Check names: test (lune), lint (selene), type-check (luau-analyze)
+- Required checks: test (lune), type-check (luau-analyze)
+
+### Conventions
+- API: OnClientEvent/OnServerEvent for RemoteEvents (NOT .Event)
+- Lifecycle: all :Connect() stored + disconnected in KnitDestroy
+- Constants: no magic numbers — all in Constants.luau as UPPER_SNAKE_CASE
+- Testing: mock Players:GetPlayerByUserId → nil for no-op replication
+- Rollout: 3-stage (Hidden → Integrated → Cleanup) for new features
+- Commit format: conventional commits
+- Branch naming: fix/, feature/, docs/
+```

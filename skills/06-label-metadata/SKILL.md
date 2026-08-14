@@ -138,3 +138,21 @@ The body should contain **only** what labels can't express:
 - Validation command
 
 Everything else (type, priority, area, status) goes in labels.
+
+## Error Handling
+
+- **`gh` CLI not installed**: label setup cannot run without `gh`. Report
+  "gh CLI not found — labels cannot be created. Install:
+  https://cli.github.com/" and provide the label list for manual creation
+  via the GitHub web UI.
+- **`gh` not authenticated**: run `gh auth status`. If not authed, report
+  "gh not authenticated — run `gh auth login` and retry."
+- **GitHub API rate limits**: if `gh label create` fails with a rate limit
+  error, report "Rate limited — retry after [reset time]." Track which labels
+  were created and which remain.
+- **Label already exists**: `gh label create` will fail if the label exists.
+  This is expected — use `gh label edit` to update, or skip with a note:
+  "Label [name] already exists — skipped."
+- **Commands fail**: if a `gh label` command fails (network, permissions),
+  record the error and continue with the next label. Do not abort the entire
+  setup.

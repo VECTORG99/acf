@@ -2,7 +2,7 @@
 name: acf
 description: >-
   Craft context-rich GitHub issues and PRs that pass CI first try. Audit orphan
-  PRs, scope changes, compact context. Triggers: create issue, open PR, armar un
+  PRs, scope changes, compact context. Triggers: create issue, open PR, craft an
   issue, audit stack, scope change.
 metadata:
   version: "0.3.0"
@@ -138,3 +138,25 @@ Canonical taxonomy: `skills/06-label-metadata/SKILL.md`.
 - `references/phase-details.md` — detailed phase specs, I/O schemas, token budgets
 - `references/installation.md` — installer usage, agent paths, label setup
 - `references/compaction-tiers.md` — compression tier table and triggers
+
+## Error Handling
+
+The orchestrator coordinates all sub-skills. If a sub-skill encounters an error,
+the orchestrator should:
+
+- **`gh` CLI not installed**: report which phases are affected (stack-audit,
+  issue-craft, pr-context, label-metadata). Phases that don't need `gh`
+  (context-load, graph-scope, compaction, caveman) proceed normally. Suggest
+  installing `gh`: https://cli.github.com/
+- **`gh` not authenticated**: run `gh auth status`. If not authed, report
+  "gh not authenticated — run `gh auth login`." Defer GitHub-dependent phases
+  until auth is resolved. Save all drafts locally.
+- **GitHub API rate limits**: if any sub-skill hits rate limits, pause
+  GitHub-dependent phases. Report the reset time and which phases are deferred.
+  Non-GitHub phases (compaction, caveman, graph-scope) continue.
+- **Required files/directories don't exist**: each sub-skill handles its own
+  empty states (see individual skill Error Handling sections). The orchestrator
+  should not abort the pipeline — degrade gracefully per phase.
+- **Commands fail**: record the error in the progress file under the affected
+  phase. Continue with remaining phases if possible. If a critical phase fails
+  (context-load), halt and report — downstream phases depend on the snapshot.

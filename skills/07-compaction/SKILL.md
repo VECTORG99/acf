@@ -233,3 +233,93 @@ See `skills/08-caveman/SKILL.md`.
 - [MoonshotAI/kimi-code — first-person handoff rework (PR #1214)](https://github.com/MoonshotAI/kimi-code/commit/86e0c9201ed58c7c1ce5543b1dfb47a4cf5117f6)
 - [MoonshotAI/kimi-code — head+tail preservation (PR #1313)](https://github.com/MoonshotAI/kimi-code/commit/329846c569c0d1c449721958251425f59247b9e1)
 - [Kimi Code CLI Docs — Context compression](https://moonshotai.github.io/kimi-code/en/guides/sessions.html)
+
+## Error Handling
+
+- **`gh` CLI not installed**: compaction operates on the progress file, not
+  GitHub. It does not require `gh`. Proceed normally.
+- **`gh` not authenticated**: not applicable to compaction. Proceed normally.
+- **GitHub API rate limits**: not applicable to compaction. Proceed normally.
+- **Progress file doesn't exist**: if `.slim/acf/<slug>.md` is missing, report
+  "Progress file not found — nothing to compact. Run context-load first." Do
+  not create an empty compacted file.
+- **Commands fail**: if the progress file cannot be read (permissions,
+  encoding), report the error and skip compaction. Do not destroy the original
+  file. If compaction produces invalid output, restore from the pre-compaction
+  state (the agent should keep a copy before overwriting).
+
+## Example
+
+### Before (full snapshot, ~2000 tokens)
+
+```markdown
+## Context Snapshot
+
+### Architecture
+- Stack: Luau, Knit, Lune build tool
+- Key dirs: src/server/, src/client/, src/shared/, scripts/, docs/
+- Architecture doc: docs/ARCHITECTURE.md
+
+### Challenge
+- Current branch: fix/flashlight-fireserver
+- Open issues: 7 (from stack-audit)
+- Open PRs: 2 (from stack-audit)
+
+### Templates
+- Issue templates: bug-report.yml (auto-labels: bug, area:backend), feature-request.yml
+- PR template: .github/PULL_REQUEST_TEMPLATE.md (required: Summary, Closes, AC)
+
+### Tests
+- Test commands: lune run scripts/test_core.luau
+- Test count: 26 tests across 3 suites
+- Coverage tool: none
+
+### CI Checks
+- Check names: test (lune), lint (selene), type-check (luau-analyze)
+- Required checks: test (lune), type-check (luau-analyze)
+
+### Conventions
+- API: OnClientEvent/OnServerEvent for RemoteEvents (NOT .Event)
+- Lifecycle: all :Connect() stored + disconnected in KnitDestroy
+- Constants: no magic numbers — all in Constants.luau as UPPER_SNAKE_CASE
+- Testing: mock Players:GetPlayerByUserId → nil for no-op replication
+- Rollout: 3-stage (Hidden → Integrated → Cleanup) for new features
+- Commit format: conventional commits
+- Branch naming: fix/, feature/, docs/
+
+## Stack-Audit Findings
+- Orphan PRs: PR #42 "feat: add leaderboard UI"
+- Stale Issues: Issue #17 "fix: flashlight :Fire()"
+- Close Gaps: PR #38 merged but issue #29 still open
+- Escaped Issues: Issue #51 closed, no merged PR
+- Library Opportunities: Roact could simplify issue #17
+```
+
+### After (compacted, ~800 tokens)
+
+```markdown
+## Compacted Handoff
+
+### Original Request (preserved)
+Fix the flashlight tool to use :FireServer() instead of :Fire().
+
+[... ~1200 tokens compacted ...]
+
+### Current State (preserved)
+Issue #17 draft at /tmp/issue-body.md — ready to create.
+
+### Compacted Summary
+I was working on fix: flashlight uses :FireServer() instead of :Fire().
+
+What I know:
+- Stack has 1 orphan PR (#42), 1 stale issue (#17), 1 close gap (PR#38→Issue#29)
+- Test command: lune run scripts/test_core.luau — 26 tests pass
+- CI checks: test (lune), type-check (luau-analyze) must pass
+- Conventions: OnServerEvent for RemoteEvents, --!strict, conventional commits
+
+What I need to do next:
+- Run gh issue create with the draft at /tmp/issue-body.md
+
+What I have NOT verified yet:
+- CI check names are from context-load — verify against .github/workflows/
+```
