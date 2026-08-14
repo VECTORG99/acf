@@ -8,7 +8,7 @@ description: >-
   when the user asks to "compact context", "compress the snapshot", or "save
   tokens", or when the progress file exceeds a token budget threshold.
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Compaction

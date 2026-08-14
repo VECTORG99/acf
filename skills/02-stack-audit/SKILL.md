@@ -7,7 +7,7 @@ description: >-
   stack", "find orphan PRs", "review open issues", or "what's missing in the
   stack".
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Stack-Audit

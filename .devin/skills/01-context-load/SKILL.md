@@ -7,7 +7,7 @@ description: >-
   "load context", "read the project docs", or "understand the stack before making
   an issue".
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Context-Load

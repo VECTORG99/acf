@@ -7,7 +7,7 @@ description: >-
   user asks to "create an issue", "craft an issue", or "write a contextualized
   issue".
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Issue-Craft

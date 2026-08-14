@@ -8,7 +8,7 @@ description: >-
   when the user asks for "caveman mode", "extreme compression", or "bare
   minimum context".
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Caveman

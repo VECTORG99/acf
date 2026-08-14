@@ -7,7 +7,7 @@ description: >-
   ACF detects frontend changes, or when the user asks to "preview the
   frontend", "see the visual diff", or "screenshot the change".
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Frontend-Preview

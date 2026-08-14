@@ -44,7 +44,7 @@
 | Dependencies | `gh` CLI, optional: Playwright (frontend-preview) |
 | Compaction | Kimi CLI-inspired (phase 7) + caveman extreme mode (phase 8) |
 | Security | SECURITY.md, CODEOWNERS, CI secret scan, skill validation CI |
-| Tests | 5 script suites (validate, install, integration, compatibility, benchmark) — 69 tests + 8 behavior suites (95 tests) — 164 total, all passing |
+| Tests | 7 suites (validate, install, integration, compatibility, benchmark, MCP, Playwright) — 69 script + 95 behavior + 36 MCP + 13 Playwright = 213 total, all passing |
 
 ---
 

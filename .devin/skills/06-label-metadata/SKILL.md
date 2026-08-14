@@ -6,7 +6,7 @@ description: >-
   when ACF needs to assign labels to issues or PRs, or when the user
   asks about "label conventions", "issue metadata", or "taxonomy".
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Label & Metadata

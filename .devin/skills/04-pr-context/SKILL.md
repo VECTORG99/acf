@@ -6,7 +6,7 @@ description: >-
   delegates PR creation, or when the user asks to "open a PR",
   or "create a pull request with context".
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # PR-Context

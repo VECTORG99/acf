@@ -5,7 +5,7 @@ description: >-
   PRs, scope changes, compact context. Triggers: create issue, open PR, craft an
   issue, audit stack, scope change.
 metadata:
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # ACF
